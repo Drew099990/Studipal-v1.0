@@ -3,6 +3,9 @@ import 'package:studipal/screens/home.dart';
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
 import 'package:studipal/screens/search.dart';
+import 'package:studipal/screens/settings.dart';
+import 'package:studipal/screens/summary.dart';
+import 'package:studipal/screens/talk.dart';
 
 void main() {
   runApp(const MyApp());
@@ -18,10 +21,11 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   int _currentIndex = 0;
 
-  List<Widget> _Chosen = [Home(), Search()];
+  List<Widget> _Chosen = [Home(), Search(), Summary(), Talk(), Settings()];
 
   @override
   Widget build(BuildContext context) {
+    bool darkMode = false;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
@@ -32,11 +36,16 @@ class _MyAppState extends State<MyApp> {
             setState(() {
               _currentIndex = index;
             });
+            // You can also navigate or switch pages here
           },
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: Colors.blue,
+          type:
+              BottomNavigationBarType.fixed, // Important when you have 5 items
+          selectedItemColor: const Color.fromARGB(255, 105, 156, 197),
           unselectedItemColor: Colors.grey,
           showUnselectedLabels: true,
+          backgroundColor: darkMode
+              ? const Color.fromARGB(213, 0, 0, 0)
+              : Colors.white70,
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),

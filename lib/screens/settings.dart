@@ -1,0 +1,244 @@
+import 'package:dashed_border/dashed_border.dart';
+import 'package:flutter/material.dart';
+
+class Settings extends StatefulWidget {
+  Settings({super.key});
+
+  @override
+  State<Settings> createState() => _SettingsState();
+}
+
+bool darkMode = true;
+bool premium = false;
+bool rate = false;
+bool support = false;
+bool apps = false;
+
+class _SettingsState extends State<Settings> {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: darkMode ? const Color.fromARGB(146, 61, 46, 6) : Colors.white,
+
+      child: SafeArea(
+        child: Container(
+          color: darkMode ? const Color.fromARGB(185, 0, 0, 0) : Colors.white,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Opacity(
+                opacity: 0.8,
+                child: Container(
+                  margin: EdgeInsets.all(10),
+
+                  padding: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      width: 3,
+                      color: darkMode ? Colors.white24 : Colors.black26,
+                    ),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            "Studi",
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontWeight: FontWeight(900),
+                            ),
+                          ),
+                          Text(
+                            "Pal",
+                            style: TextStyle(
+                              fontWeight: FontWeight(900),
+                              color: darkMode ? Colors.white70 : Colors.black45,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Icon(
+                            Icons.menu_book_rounded,
+                            color: darkMode ? Colors.white70 : Colors.black45,
+                          ),
+                        ],
+                      ),
+                      InkWell(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              content: Container(
+                                height: 200,
+                                child: Column(
+                                  children: [
+                                    Text("Are You Sure You want Logout"),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        child: Icon(
+                          Icons.logout_outlined,
+                          color: darkMode ? Colors.white70 : Colors.black45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(
+                  "SETTINGS",
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: darkMode ? Colors.white70 : Colors.black45,
+                    fontWeight: FontWeight(700),
+                  ),
+                ),
+              ),
+              Divider(
+                height: 10,
+                thickness: 2,
+                color: darkMode ? Colors.white10 : Colors.black45,
+              ),
+              Card(Icons.colorize_outlined, "Theme", darkMode, (value) {
+                setState(() {
+                  setState(() {
+                    darkMode = value;
+                  });
+                });
+              }),
+              Card(Icons.colorize_outlined, "Upgade To Premium", premium, (
+                value,
+              ) {
+                setState(() {
+                  premium = value;
+                });
+
+                if (value) {
+                  showDialog(
+                    context: context,
+                    builder: (_) => AlertDialog(
+                      content: Container(
+                        height: 400,
+                        child: Column(children: [Text("Upgrade to Premium")]),
+                      ),
+                    ),
+                  );
+                }
+
+                ;
+                setState(() {
+                  premium = false;
+                });
+              }),
+              Card(Icons.colorize_outlined, "Rate Us", rate, (value) {
+                setState(() {
+                  rate = value;
+                });
+              }),
+              Card(Icons.colorize_outlined, "Check Out Similar Apps", apps, (
+                value,
+              ) {
+                setState(() {
+                  apps = value;
+                });
+              }),
+              Card(Icons.colorize_outlined, "Support Us?", support, (value) {
+                setState(() {
+                  support = value;
+                });
+              }),
+
+              SizedBox(height: 30),
+              Center(
+                child: Container(
+                  padding: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: DashedBorder(
+                      color: darkMode ? Colors.white10 : Colors.black26,
+                      width: 3,
+                      dashLength: 8,
+                      dashGap: 4,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        "Powered By Sleepy Panda",
+                        style: TextStyle(
+                          color: darkMode ? Colors.white30 : Colors.black45,
+                        ),
+                      ),
+                      Icon(
+                        Icons.touch_app_outlined,
+                        color: darkMode ? Colors.white30 : Colors.black45,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget Card(IconData icon, String Title, bool active, ValueChanged func) {
+  return Padding(
+    padding: const EdgeInsets.all(8.0),
+    child: Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+          width: 2,
+          color: darkMode ? Colors.white24 : Colors.black38,
+        ),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              SizedBox(width: 10),
+              Icon(icon, color: darkMode ? Colors.white70 : Colors.black45),
+              SizedBox(width: 10),
+              Text(
+                Title,
+                style: TextStyle(
+                  color: darkMode ? Colors.white70 : Colors.black45,
+                ),
+              ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Switch(
+                  activeColor: Colors.white,
+                  activeThumbColor: Colors.black12,
+                  value: active,
+                  onChanged: func,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
