@@ -161,7 +161,7 @@ class _HomeState extends State<Home> {
                         decoration: BoxDecoration(
                           border: Border.all(
                             width: 2,
-                            color: const Color.fromARGB(160, 81, 116, 139),
+                            color: const Color.fromARGB(118, 81, 116, 139),
                           ),
                           borderRadius: BorderRadius.circular(8),
                           color: darkMode
@@ -174,13 +174,13 @@ class _HomeState extends State<Home> {
                             Text(
                               "Select File",
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black45,
+                                fontWeight: FontWeight.w500,
+                                color: const Color.fromARGB(122, 17, 36, 88),
                               ),
                             ),
                             Icon(
                               Icons.folder_open_outlined,
-                              color: Colors.black45,
+                              color: Colors.black38,
                             ),
                           ],
                         ),

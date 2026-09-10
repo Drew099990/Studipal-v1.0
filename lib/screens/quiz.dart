@@ -1,5 +1,9 @@
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
+import 'package:studipal/screens/quizzes/combined.dart';
+import 'package:studipal/screens/quizzes/essay.dart';
+import 'package:studipal/screens/quizzes/flash.dart';
+import 'package:studipal/screens/quizzes/mutiple.dart';
 
 class Quiz extends StatefulWidget {
   const Quiz({super.key});
@@ -69,10 +73,112 @@ class _TalkState extends State<Quiz> {
                   ),
                 ),
               ),
+              Container(
+                height: MediaQuery.of(context).size.height * 0.70,
+                width: MediaQuery.of(context).size.width,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Revision ToolKit",
+                      style: TextStyle(
+                        fontSize: 25,
+                        color: Colors.black38,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    Quizet("Multiple Choice", Icons.abc_outlined, darkMode, () {
+                      Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => Multiple()));
+                    }),
+                    Quizet("Essay Type", Icons.list_alt_outlined, darkMode, () {
+                      Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => Essay()));
+                    }),
+                    Quizet("Combined", Icons.pages_outlined, darkMode, () {
+                      Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => Combined()));
+                    }),
+                    Quizet("Flash Cards", Icons.gamepad_outlined, darkMode, () {
+                      Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => Flash()));
+                    }),
+                    SizedBox(height: 50),
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            "test you knowlegde, ",
+                            style: TextStyle(color: Colors.black26),
+                          ),
+                          Text(
+                            "from short term to long term memory",
+                            style: TextStyle(color: Colors.black26),
+                          ),
+                          Text(
+                            "one question at a time",
+                            style: TextStyle(color: Colors.black26),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+Widget Quizet(
+  String Title,
+  IconData icon,
+  bool darkMode,
+  GestureTapCallback page,
+) {
+  return InkWell(
+    onTap: page,
+    child: Container(
+      width: 250,
+      height: 50,
+      margin: EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: darkMode
+            ? const Color.fromARGB(179, 164, 200, 230)
+            : const Color.fromARGB(255, 164, 200, 230),
+
+        border: Border.all(
+          width: 2,
+          color: const Color.fromARGB(118, 81, 116, 139),
+        ),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          Text(
+            Title,
+            style: TextStyle(
+              fontSize: 18,
+              letterSpacing: 2,
+              fontWeight: FontWeight.w500,
+              color: const Color.fromARGB(96, 17, 36, 88),
+            ),
+          ),
+          SizedBox(width: 10),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(width: 2, color: Colors.black26),
+            ),
+            child: Icon(icon, color: Colors.black26),
+          ),
+        ],
+      ),
+    ),
+  );
 }
