@@ -10,6 +10,15 @@ class Talk extends StatefulWidget {
 
 class _TalkState extends State<Talk> {
   bool darkMode = false;
+  bool show = true;
+
+  @override
+  void dispose() {
+    show = false;
+
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -61,9 +70,185 @@ class _TalkState extends State<Talk> {
                           ),
                         ],
                       ),
-                      Icon(
-                        Icons.smart_toy_outlined,
-                        color: darkMode ? Colors.white70 : Colors.black45,
+                      InkWell(
+                        onTap: () {
+                          if (show) {
+                            showBottomSheet(
+                              context: context,
+                              builder: (_) => Container(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.5,
+                                width: MediaQuery.of(context).size.width,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: Column(
+                                  children: [
+                                    SizedBox(height: 10),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.smart_toy_outlined,
+                                          color: const Color.fromARGB(
+                                            188,
+                                            14,
+                                            52,
+                                            102,
+                                          ),
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          "Helper Bot ",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight(700),
+                                            color: const Color.fromARGB(
+                                              96,
+                                              24,
+                                              87,
+                                              168,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Divider(thickness: 2),
+                                    Expanded(
+                                      child: ListView(
+                                        shrinkWrap: true,
+                                        children: [
+                                          Container(
+                                            margin: EdgeInsets.only(bottom: 10),
+                                            padding: EdgeInsets.all(10),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(
+                                                width: 2,
+                                                color: const Color.fromARGB(
+                                                  29,
+                                                  24,
+                                                  86,
+                                                  168,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Icon(Icons.smart_toy_outlined),
+                                                Text(
+                                                  "Hello there, what would you like to know about the document?",
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            margin: EdgeInsets.only(bottom: 10),
+                                            padding: EdgeInsets.all(10),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(
+                                                width: 2,
+                                                color: const Color.fromARGB(
+                                                  29,
+                                                  24,
+                                                  86,
+                                                  168,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Icon(Icons.face_5_outlined),
+                                                Text("what is murphys law?"),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      width: MediaQuery.of(context).size.width,
+
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          Container(
+                                            width:
+                                                MediaQuery.of(context)
+                                                    .size
+                                                    .width *
+                                                0.85,
+                                            child: TextField(
+                                              decoration: InputDecoration(
+                                                hint: Text(
+                                                  "Ask About Your Document...",
+                                                  style: TextStyle(
+                                                    color: darkMode
+                                                        ? Colors.white70
+                                                        : Colors.black26,
+                                                  ),
+                                                ),
+                                                border: OutlineInputBorder(),
+                                                contentPadding:
+                                                    EdgeInsets.symmetric(
+                                                      horizontal: 20,
+                                                      vertical: 10,
+                                                    ),
+                                                isDense: true,
+                                              ),
+                                            ),
+                                          ),
+
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Container(
+                                                padding: EdgeInsets.all(5),
+                                                decoration: BoxDecoration(
+                                                  color: const Color.fromARGB(
+                                                    38,
+                                                    24,
+                                                    86,
+                                                    168,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(15),
+                                                  border: Border.all(
+                                                    width: 2,
+                                                    color: Colors.black26,
+                                                  ),
+                                                ),
+                                                child: Icon(
+                                                  Icons.smart_toy_outlined,
+                                                  color: const Color.fromARGB(
+                                                    215,
+                                                    15,
+                                                    46,
+                                                    90,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(height: 20),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        child: Icon(
+                          Icons.smart_toy_outlined,
+                          color: darkMode ? Colors.white70 : Colors.black45,
+                        ),
                       ),
                     ],
                   ),

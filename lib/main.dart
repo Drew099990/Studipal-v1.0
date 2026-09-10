@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:studipal/screens/quiz.dart';
 import 'package:studipal/screens/home.dart';
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
 import 'package:studipal/screens/search.dart';
 import 'package:studipal/screens/settings.dart';
-import 'package:studipal/screens/summary.dart';
 import 'package:studipal/screens/talk.dart';
 
 void main() {
@@ -21,7 +21,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   int _currentIndex = 0;
 
-  List<Widget> _Chosen = [Home(), Search(), Summary(), Talk(), Settings()];
+  List<Widget> _Chosen = [Home(), Search(), Quiz(), Talk(), Settings()];
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +60,7 @@ class _MyAppState extends State<MyApp> {
             BottomNavigationBarItem(
               icon: Icon(Icons.analytics_outlined),
               activeIcon: Icon(Icons.analytics),
-              label: "Summary",
+              label: "Quizzes",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.smart_toy_outlined), // or Icons.auto_awesome
