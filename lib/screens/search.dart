@@ -67,7 +67,7 @@ class _SearchState extends State<Search> {
                 Expanded(
                   child: Center(
                     child: Text(
-                      "All previous Uploads And History Will Be shown Here",
+                      "Previous Uploads Will Be Shown Here",
                       style: TextStyle(
                         color: darkMode ? Colors.white70 : Colors.black45,
                       ),

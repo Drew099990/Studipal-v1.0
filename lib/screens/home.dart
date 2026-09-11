@@ -28,74 +28,148 @@ class _HomeState extends State<Home> {
                 children: [
                   Column(
                     children: [
-                      Container(
-                        margin: const EdgeInsets.all(10),
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            width: 3,
-                            color: darkMode ? Colors.white30 : Colors.black26,
-                          ),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Row(
-                          children: [
-                            // Logo
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  "Studi",
-                                  style: TextStyle(
-                                    color: Colors.blue,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 18,
-                                  ),
+                      InkWell(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              title: Container(
+                                height: 70,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    InkWell(
+                                      onTap: () => Navigator.pop(context),
+                                      child: Icon(Icons.cancel_outlined),
+                                    ),
+
+                                    SizedBox(height: 10),
+                                    Expanded(
+                                      child: TextField(
+                                        onEditingComplete: () {
+                                          print("hi");
+                                        },
+                                        autocorrect: true,
+                                        autofocus: true,
+                                        decoration: InputDecoration(
+                                          suffixIcon: Icon(Icons.search),
+                                          isDense: true,
+                                          hint: Text(
+                                            "search...",
+                                            style: TextStyle(fontSize: 15),
+                                          ),
+                                          border: OutlineInputBorder(),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  "Pal",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 18,
+                              ),
+                              content: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(5),
+                                  border: Border.all(color: Colors.black38),
+                                ),
+                                height: 300,
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      child: Center(
+                                        child: Container(
+                                          height: 100,
+                                          child: Column(
+                                            children: [
+                                              Icon(
+                                                Icons.file_upload,
+                                                color: Colors.black26,
+                                              ),
+                                              Text(
+                                                "previous uploads. ",
+                                                style: TextStyle(
+                                                  color: Colors.black45,
+                                                ),
+                                              ),
+                                              Text(
+                                                "will be shown here",
+                                                style: TextStyle(
+                                                  color: Colors.black45,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              width: 3,
+                              color: darkMode ? Colors.white30 : Colors.black26,
+                            ),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Row(
+                            children: [
+                              // Logo
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    "Studi",
+                                    style: TextStyle(
+                                      color: Colors.blue,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                  Text(
+                                    "Pal",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 18,
+                                      color: darkMode
+                                          ? Colors.white70
+                                          : Colors.black45,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10),
+                                  Icon(
+                                    Icons.menu_book_rounded,
                                     color: darkMode
                                         ? Colors.white70
                                         : Colors.black45,
+                                    size: 22,
                                   ),
-                                ),
-                                SizedBox(width: 10),
-                                Icon(
-                                  Icons.menu_book_rounded,
-                                  color: darkMode
-                                      ? Colors.white70
-                                      : Colors.black45,
-                                  size: 22,
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
 
-                            const SizedBox(width: 20),
+                              const SizedBox(width: 20),
 
-                            Expanded(
-                              child: InkWell(
-                                onTap: () {
-                                  _search = true;
-
-                                  if (_search) {
-                                    showAboutDialog(context) {
-                                      return Dialog();
-                                    }
-                                  }
-                                },
+                              Expanded(
                                 child: Container(
                                   height: 40,
                                   child: TextField(
+                                    enabled: false,
                                     decoration: InputDecoration(
                                       hint: Text(
                                         "Search...",
                                         style: TextStyle(
                                           color: darkMode
                                               ? Colors.white70
-                                              : Colors.black26,
+                                              : const Color.fromARGB(
+                                                  153,
+                                                  0,
+                                                  0,
+                                                  0,
+                                                ),
                                         ),
                                       ),
 
@@ -109,15 +183,17 @@ class _HomeState extends State<Home> {
                                   ),
                                 ),
                               ),
-                            ),
 
-                            const SizedBox(width: 20),
+                              const SizedBox(width: 20),
 
-                            Icon(
-                              Icons.search,
-                              color: darkMode ? Colors.white70 : Colors.black45,
-                            ),
-                          ],
+                              Icon(
+                                Icons.search,
+                                color: darkMode
+                                    ? Colors.white70
+                                    : Colors.black45,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 

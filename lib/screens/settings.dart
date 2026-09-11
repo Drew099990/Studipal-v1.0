@@ -8,7 +8,7 @@ class Settings extends StatefulWidget {
   State<Settings> createState() => _SettingsState();
 }
 
-bool darkMode = true;
+bool darkMode = false;
 bool premium = false;
 bool rate = false;
 bool support = false;

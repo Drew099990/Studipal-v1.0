@@ -11,6 +11,7 @@ class Talk extends StatefulWidget {
 class _TalkState extends State<Talk> {
   bool darkMode = false;
   bool show = true;
+  bool uploaded = false;
 
   @override
   void dispose() {
@@ -258,82 +259,119 @@ class _TalkState extends State<Talk> {
                   ),
                 ),
               ),
-              Expanded(
-                child: Center(
-                  child: Column(
-                    children: [
-                      SizedBox(height: 80),
-                      Text(
-                        "Select Pdf or Word Document You Wish To Talk To",
-                        style: TextStyle(
-                          color: darkMode ? Colors.white70 : Colors.black45,
-                        ),
-                      ),
-                      SizedBox(height: 30),
-                      Container(
-                        padding: EdgeInsets.all(100),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          border: DashedBorder(
-                            color: darkMode ? Colors.white30 : Colors.black26,
-                            width: 3,
-                            dashLength: 8,
-                            dashGap: 4,
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.add,
-                          color: darkMode ? Colors.white70 : Colors.black45,
-                        ),
-                      ),
-                      SizedBox(height: 30),
-                      Text(
-                        "Studipal your all in one study tool ",
-                        style: TextStyle(
-                          color: darkMode ? Colors.white30 : Colors.black26,
-                        ),
-                      ),
-                      SizedBox(height: 50),
-
-                      Container(
-                        padding: EdgeInsets.fromLTRB(30, 10, 30, 10),
-                        width: 165,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            width: 2,
-                            color: const Color.fromARGB(118, 81, 116, 139),
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          color: darkMode
-                              ? const Color.fromARGB(179, 164, 200, 230)
-                              : const Color.fromARGB(255, 164, 200, 230),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+              uploaded
+                  ? Uploaded()
+                  : Expanded(
+                      child: Center(
+                        child: Column(
                           children: [
+                            SizedBox(height: 80),
                             Text(
-                              "Select File",
+                              "Select Pdf or Word Document To Talk To",
                               style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                color: const Color.fromARGB(122, 17, 36, 88),
+                                color: darkMode
+                                    ? Colors.white70
+                                    : Colors.black45,
                               ),
                             ),
-                            Icon(
-                              Icons.folder_open_outlined,
-                              color: Colors.black38,
+                            SizedBox(height: 30),
+                            Container(
+                              padding: EdgeInsets.all(100),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: DashedBorder(
+                                  color: darkMode
+                                      ? Colors.white30
+                                      : Colors.black26,
+                                  width: 3,
+                                  dashLength: 8,
+                                  dashGap: 4,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.add,
+                                color: darkMode
+                                    ? Colors.white70
+                                    : Colors.black45,
+                              ),
+                            ),
+                            SizedBox(height: 30),
+                            Text(
+                              "Studipal your all in one study tool ",
+                              style: TextStyle(
+                                color: darkMode
+                                    ? Colors.white30
+                                    : Colors.black26,
+                              ),
+                            ),
+                            SizedBox(height: 50),
+
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  uploaded = !uploaded;
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.fromLTRB(30, 10, 30, 10),
+                                width: 165,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    width: 2,
+                                    color: const Color.fromARGB(
+                                      118,
+                                      81,
+                                      116,
+                                      139,
+                                    ),
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: darkMode
+                                      ? const Color.fromARGB(179, 164, 200, 230)
+                                      : const Color.fromARGB(
+                                          255,
+                                          164,
+                                          200,
+                                          230,
+                                        ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceAround,
+                                  children: [
+                                    Text(
+                                      "Select File",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color.fromARGB(
+                                          122,
+                                          17,
+                                          36,
+                                          88,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.folder_open_outlined,
+                                      color: Colors.black38,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+Widget Uploaded() {
+  return Column(children: [Text("hi")]);
 }

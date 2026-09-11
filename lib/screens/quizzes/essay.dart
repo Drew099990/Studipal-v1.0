@@ -9,6 +9,7 @@ class Essay extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Opacity(
               opacity: 0.8,
@@ -61,6 +62,61 @@ class Essay extends StatelessWidget {
                       ],
                     ),
                   ],
+                ),
+              ),
+            ),
+            Text(
+              " ESSAY",
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                color: Colors.black26,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Divider(),
+            SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [Text("Score : 10", textAlign: TextAlign.right)],
+              ),
+            ),
+
+            Container(
+              margin: EdgeInsets.all(10),
+              width: MediaQuery.of(context).size.width * 0.95,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  width: 4,
+                  color: const Color.fromARGB(131, 110, 173, 245),
+                ),
+              ),
+              child: Center(
+                child: ExpansionTile(
+                  enableFeedback: true,
+                  expansionAnimationStyle: AnimationStyle(
+                    duration: Duration(milliseconds: 300),
+                  ),
+                  tilePadding: EdgeInsets.all(10),
+                  collapsedTextColor: Colors.black54,
+                  splashColor: const Color.fromARGB(133, 120, 164, 240),
+                  collapsedIconColor: Colors.black38,
+                  title: Text("what is true purpose ?".toUpperCase()),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        "i am a possible answer for the question that heps demostrate the loo and feel",
+                        style: TextStyle(fontStyle: FontStyle.italic),
+                      ),
+                    ),
+                  ],
+                  subtitle: Text(
+                    "show answer",
+                    style: TextStyle(color: const Color.fromARGB(80, 0, 0, 0)),
+                  ),
                 ),
               ),
             ),
