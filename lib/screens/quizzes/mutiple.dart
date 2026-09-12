@@ -29,11 +29,13 @@ class _MultipleState extends State<Multiple> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        color: darkMode ? const Color.fromARGB(146, 61, 46, 6) : Colors.white,
+        color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
 
         child: SafeArea(
           child: Container(
-            color: darkMode ? const Color.fromARGB(185, 0, 0, 0) : Colors.white,
+            color: darkMode
+                ? const Color.fromARGB(184, 5, 10, 27)
+                : Colors.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

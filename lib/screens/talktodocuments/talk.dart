@@ -37,11 +37,11 @@ class _TalkState extends State<Talk> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: darkMode ? const Color.fromARGB(146, 61, 46, 6) : Colors.white,
+      color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
 
       child: SafeArea(
         child: Container(
-          color: darkMode ? const Color.fromARGB(185, 0, 0, 0) : Colors.white,
+          color: darkMode ? const Color.fromARGB(184, 5, 10, 27) : Colors.white,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -299,9 +299,11 @@ class _TalkState extends State<Talk> {
                             Text(
                               "Select Pdf or Word Document To Talk To",
                               style: TextStyle(
+                                fontSize: 16,
+
                                 color: darkMode
                                     ? Colors.white70
-                                    : Colors.black45,
+                                    : Colors.black54,
                               ),
                             ),
                             SizedBox(height: 30),
@@ -330,9 +332,10 @@ class _TalkState extends State<Talk> {
                             Text(
                               "Studipal your all in one study tool ",
                               style: TextStyle(
+                                fontWeight: FontWeight(400),
                                 color: darkMode
                                     ? Colors.white30
-                                    : Colors.black26,
+                                    : Colors.black38,
                               ),
                             ),
                             SizedBox(height: 50),
@@ -374,12 +377,7 @@ class _TalkState extends State<Talk> {
                                       "Select File",
                                       style: TextStyle(
                                         fontWeight: FontWeight.w500,
-                                        color: const Color.fromARGB(
-                                          122,
-                                          17,
-                                          36,
-                                          88,
-                                        ),
+                                        color: Colors.black38,
                                       ),
                                     ),
                                     Icon(

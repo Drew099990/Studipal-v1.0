@@ -34,14 +34,14 @@ class _TalkState extends State<Quiz> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: darkMode ? const Color.fromARGB(146, 61, 46, 6) : Colors.white,
+      color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
 
       child: SafeArea(
         child: ListView(
           children: [
             Container(
               color: darkMode
-                  ? const Color.fromARGB(185, 0, 0, 0)
+                  ? const Color.fromARGB(184, 5, 10, 27)
                   : Colors.white,
               height: MediaQuery.of(context).size.height,
               child: Column(
@@ -102,6 +102,7 @@ class _TalkState extends State<Quiz> {
                       ),
                     ),
                   ),
+                  SizedBox(height: 15),
                   Container(
                     height: MediaQuery.of(context).size.height * 0.70,
                     width: MediaQuery.of(context).size.width,
@@ -112,12 +113,12 @@ class _TalkState extends State<Quiz> {
                         Text(
                           "Revision ToolKit",
                           style: TextStyle(
-                            fontSize: 25,
-                            color: darkMode ? Colors.white70 : Colors.black38,
+                            fontSize: 29,
+                            color: darkMode ? Colors.white70 : Colors.black54,
                             letterSpacing: 1,
                           ),
                         ),
-                        SizedBox(height: 20),
+                        SizedBox(height: 0),
                         uploaded
                             ? ShowQuiz(context, darkMode)
                             : upload(darkMode),
@@ -130,7 +131,7 @@ class _TalkState extends State<Quiz> {
                                 style: TextStyle(
                                   color: darkMode
                                       ? Colors.white38
-                                      : Colors.black26,
+                                      : Colors.black38,
                                 ),
                               ),
                               Text(
@@ -138,7 +139,7 @@ class _TalkState extends State<Quiz> {
                                 style: TextStyle(
                                   color: darkMode
                                       ? Colors.white38
-                                      : Colors.black26,
+                                      : Colors.black38,
                                 ),
                               ),
                               Text(
@@ -146,7 +147,7 @@ class _TalkState extends State<Quiz> {
                                 style: TextStyle(
                                   color: darkMode
                                       ? Colors.white38
-                                      : Colors.black26,
+                                      : Colors.black38,
                                 ),
                               ),
                               uploaded
@@ -158,7 +159,7 @@ class _TalkState extends State<Quiz> {
                                         });
                                       },
                                       child: Container(
-                                        margin: EdgeInsets.all(20),
+                                        margin: EdgeInsets.all(30),
                                         padding: EdgeInsets.fromLTRB(
                                           30,
                                           10,
@@ -201,12 +202,7 @@ class _TalkState extends State<Quiz> {
                                               "Select File",
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w500,
-                                                color: const Color.fromARGB(
-                                                  122,
-                                                  17,
-                                                  36,
-                                                  88,
-                                                ),
+                                                color: Colors.black38,
                                               ),
                                             ),
                                             Icon(
@@ -238,7 +234,10 @@ Widget upload(bool darkMode) {
     children: [
       Text(
         "Select Pdf or Word Document ",
-        style: TextStyle(color: darkMode ? Colors.white70 : Colors.black45),
+        style: TextStyle(
+          fontSize: 15,
+          color: darkMode ? Colors.white70 : Colors.black45,
+        ),
       ),
       SizedBox(height: 30),
       Container(
@@ -265,6 +264,7 @@ Widget upload(bool darkMode) {
 Widget ShowQuiz(BuildContext context, bool darkMode) {
   return Column(
     children: [
+      SizedBox(height: 15),
       Quizet("Multiple Choice", Icons.abc_outlined, darkMode, () {
         Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => Multiple()));
@@ -315,7 +315,7 @@ Widget Quizet(
               fontSize: 18,
               letterSpacing: 2,
               fontWeight: FontWeight.w500,
-              color: const Color.fromARGB(96, 17, 36, 88),
+              color: Colors.black38,
             ),
           ),
           SizedBox(width: 10),

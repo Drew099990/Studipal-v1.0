@@ -4,7 +4,7 @@ import 'package:studipal/screens/home.dart';
 import 'package:dashed_border/dashed_border.dart';
 import 'package:studipal/screens/search.dart';
 import 'package:studipal/screens/settings.dart';
-import 'package:studipal/screens/talk.dart';
+import 'package:studipal/screens/talktodocuments/talk.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 void main() async {
@@ -63,7 +63,7 @@ class _MyAppState extends State<MyApp> {
               unselectedItemColor: Colors.grey,
               showUnselectedLabels: true,
               backgroundColor: darkMode
-                  ? const Color.fromARGB(213, 0, 0, 0)
+                  ? const Color.fromARGB(199, 2, 8, 31)
                   : Colors.white70,
               items: const [
                 BottomNavigationBarItem(

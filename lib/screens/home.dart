@@ -1,7 +1,12 @@
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
+import 'package:studipal/screens/quiz.dart';
+import 'package:studipal/screens/quizzes/combined.dart';
+import 'package:studipal/screens/quizzes/flash.dart';
+import 'package:studipal/screens/summary.dart';
 import 'package:studipal/screens/search.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:studipal/screens/talktodocuments/talk2.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -32,12 +37,12 @@ class _HomeState extends State<Home> {
     return Container(
       child: Scaffold(
         body: Container(
-          color: darkMode ? const Color.fromARGB(146, 61, 46, 6) : Colors.white,
+          color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
 
           child: SafeArea(
             child: Container(
               color: darkMode
-                  ? const Color.fromARGB(185, 0, 0, 0)
+                  ? const Color.fromARGB(184, 5, 10, 27)
                   : Colors.white,
               child: ListView(
                 children: [
@@ -82,7 +87,10 @@ class _HomeState extends State<Home> {
                                           isDense: true,
                                           hint: Text(
                                             "search...",
-                                            style: TextStyle(fontSize: 15),
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: Colors.black38,
+                                            ),
                                           ),
                                           border: OutlineInputBorder(),
                                         ),
@@ -158,7 +166,12 @@ class _HomeState extends State<Home> {
                                   Text(
                                     "Studi",
                                     style: TextStyle(
-                                      color: Colors.blue,
+                                      color: const Color.fromARGB(
+                                        160,
+                                        33,
+                                        149,
+                                        243,
+                                      ),
                                       fontWeight: FontWeight.w900,
                                       fontSize: 18,
                                     ),
@@ -170,7 +183,7 @@ class _HomeState extends State<Home> {
                                       fontSize: 18,
                                       color: darkMode
                                           ? Colors.white70
-                                          : Colors.black45,
+                                          : Colors.black54,
                                     ),
                                   ),
                                   SizedBox(width: 10),
@@ -178,7 +191,7 @@ class _HomeState extends State<Home> {
                                     Icons.menu_book_rounded,
                                     color: darkMode
                                         ? Colors.white70
-                                        : Colors.black45,
+                                        : Colors.black54,
                                     size: 22,
                                   ),
                                 ],
@@ -223,7 +236,7 @@ class _HomeState extends State<Home> {
                                 Icons.search,
                                 color: darkMode
                                     ? Colors.white70
-                                    : Colors.black45,
+                                    : Colors.black54,
                               ),
                             ],
                           ),
@@ -234,7 +247,11 @@ class _HomeState extends State<Home> {
                       Text(
                         "Select Pdf or Word Document ",
                         style: TextStyle(
-                          color: darkMode ? Colors.white70 : Colors.black45,
+                          fontSize: 16,
+                          fontWeight: FontWeight(400),
+                          color: darkMode
+                              ? Colors.white70
+                              : const Color.fromARGB(166, 0, 0, 0),
                         ),
                       ),
                       SizedBox(height: 30),
@@ -252,14 +269,14 @@ class _HomeState extends State<Home> {
                         ),
                         child: Icon(
                           Icons.add,
-                          color: darkMode ? Colors.white70 : Colors.black45,
+                          color: darkMode ? Colors.white70 : Colors.black54,
                         ),
                       ),
                       SizedBox(height: 30),
                       Text(
                         "Studipal your all in one study tool ",
                         style: TextStyle(
-                          color: darkMode ? Colors.white30 : Colors.black26,
+                          color: darkMode ? Colors.white30 : Colors.black38,
                         ),
                       ),
                       SizedBox(height: 50),
@@ -270,7 +287,7 @@ class _HomeState extends State<Home> {
                             context: context,
                             builder: (_) => AlertDialog(
                               backgroundColor: darkMode
-                                  ? const Color.fromARGB(246, 150, 182, 197)
+                                  ? const Color.fromARGB(209, 173, 218, 240)
                                   : const Color.fromARGB(246, 232, 242, 247),
                               content: Container(
                                 height:
@@ -282,27 +299,40 @@ class _HomeState extends State<Home> {
                                       "Choose Option",
                                       style: TextStyle(
                                         fontSize: 22,
-                                        color: const Color.fromARGB(
-                                          200,
-                                          83,
-                                          154,
-                                          212,
-                                        ),
+                                        color: darkMode
+                                            ? Colors.black54
+                                            : const Color.fromARGB(
+                                                200,
+                                                83,
+                                                154,
+                                                212,
+                                              ),
                                       ),
                                     ),
                                     SizedBox(height: 15),
                                     Redirect(
-                                      "Talk TO Document",
-                                      Icons.abc_sharp,
+                                      "Talk To Document",
+                                      Icons.smart_toy_outlined,
+                                      context,
+                                      Talk2(),
                                     ),
                                     Redirect(
                                       "Summerize Document",
-                                      Icons.abc_sharp,
+                                      Icons.short_text_outlined,
+                                      context,
+                                      Summerizer(),
                                     ),
-                                    Redirect("Create Quiz", Icons.abc_sharp),
+                                    Redirect(
+                                      "Create Quiz",
+                                      Icons.abc_outlined,
+                                      context,
+                                      Combined(),
+                                    ),
                                     Redirect(
                                       "Create FlashCards",
-                                      Icons.abc_sharp,
+                                      Icons.gamepad_outlined,
+                                      context,
+                                      Flash(),
                                     ),
                                     SizedBox(height: 30),
                                     Icon(
@@ -335,7 +365,7 @@ class _HomeState extends State<Home> {
                                 "Select File",
                                 style: TextStyle(
                                   fontWeight: FontWeight.w500,
-                                  color: const Color.fromARGB(122, 17, 36, 88),
+                                  color: Colors.black38,
                                 ),
                               ),
                               Icon(
@@ -358,17 +388,33 @@ class _HomeState extends State<Home> {
   }
 }
 
-Widget Redirect(String Title, IconData icon) {
-  return Container(
-    padding: EdgeInsets.all(10),
-    margin: EdgeInsets.all(15),
-    decoration: BoxDecoration(
-      border: Border.all(width: 2, color: Colors.black38),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [Text(Title), Icon(icon)],
+Widget Redirect(
+  String Title,
+  IconData icon,
+  BuildContext context,
+  Widget location,
+) {
+  return InkWell(
+    splashColor: const Color.fromARGB(255, 197, 219, 236),
+    onTap: () =>
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => location)),
+    child: Container(
+      padding: EdgeInsets.all(10),
+      margin: EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        border: Border.all(width: 2, color: Colors.black38),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          Text(
+            Title,
+            style: TextStyle(color: const Color.fromARGB(155, 0, 0, 0)),
+          ),
+          Icon(icon, color: Colors.black38),
+        ],
+      ),
     ),
   );
 }

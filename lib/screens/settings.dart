@@ -44,11 +44,11 @@ class _SettingsState extends State<Settings> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: darkMode ? const Color.fromARGB(146, 61, 46, 6) : Colors.white,
+      color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
 
       child: SafeArea(
         child: Container(
-          color: darkMode ? const Color.fromARGB(185, 0, 0, 0) : Colors.white,
+          color: darkMode ? const Color.fromARGB(184, 5, 10, 27) : Colors.white,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -102,17 +102,24 @@ class _SettingsState extends State<Settings> {
                                 SizedBox(width: 5),
                                 InkWell(
                                   onTap: () => Navigator.pop(context),
-                                  child: Text("Cancel"),
+                                  child: Text(
+                                    "Cancel",
+                                    style: TextStyle(color: Colors.black38),
+                                  ),
                                 ),
                               ],
                               content: Container(
-                                height: 100,
+                                height: 50,
                                 child: Column(
                                   children: [
                                     Expanded(
                                       child: Center(
                                         child: Text(
-                                          "You Are About To Log Out ",
+                                          "You are about to Logout. ",
+                                          style: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                            fontSize: 17,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -259,6 +266,7 @@ Widget Card(IconData icon, String Title, bool active, ValueChanged func) {
               Text(
                 Title,
                 style: TextStyle(
+                  fontWeight: FontWeight(500),
                   color: darkMode ? Colors.white70 : Colors.black54,
                 ),
               ),
