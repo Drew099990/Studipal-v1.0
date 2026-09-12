@@ -17,6 +17,20 @@ class Quiz extends StatefulWidget {
 class _TalkState extends State<Quiz> {
   bool darkMode = false;
   bool uploaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final themeBox = Hive.box("theme");
+
+    if (themeBox.isEmpty) {
+      themeBox.put("dark", darkMode);
+    }
+
+    darkMode = themeBox.get("dark", defaultValue: false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -29,6 +43,7 @@ class _TalkState extends State<Quiz> {
               color: darkMode
                   ? const Color.fromARGB(185, 0, 0, 0)
                   : Colors.white,
+              height: MediaQuery.of(context).size.height,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -98,7 +113,7 @@ class _TalkState extends State<Quiz> {
                           "Revision ToolKit",
                           style: TextStyle(
                             fontSize: 25,
-                            color: Colors.black38,
+                            color: darkMode ? Colors.white70 : Colors.black38,
                             letterSpacing: 1,
                           ),
                         ),
@@ -112,15 +127,27 @@ class _TalkState extends State<Quiz> {
                             children: [
                               Text(
                                 "test you knowlegde, ",
-                                style: TextStyle(color: Colors.black26),
+                                style: TextStyle(
+                                  color: darkMode
+                                      ? Colors.white38
+                                      : Colors.black26,
+                                ),
                               ),
                               Text(
                                 "from short term to long term memory",
-                                style: TextStyle(color: Colors.black26),
+                                style: TextStyle(
+                                  color: darkMode
+                                      ? Colors.white38
+                                      : Colors.black26,
+                                ),
                               ),
                               Text(
                                 "one question at a time",
-                                style: TextStyle(color: Colors.black26),
+                                style: TextStyle(
+                                  color: darkMode
+                                      ? Colors.white38
+                                      : Colors.black26,
+                                ),
                               ),
                               uploaded
                                   ? SizedBox()

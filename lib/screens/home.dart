@@ -264,34 +264,86 @@ class _HomeState extends State<Home> {
                       ),
                       SizedBox(height: 50),
 
-                      Container(
-                        padding: EdgeInsets.fromLTRB(30, 10, 30, 10),
-                        width: 165,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            width: 2,
-                            color: const Color.fromARGB(118, 81, 116, 139),
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          color: darkMode
-                              ? const Color.fromARGB(179, 164, 200, 230)
-                              : const Color.fromARGB(255, 164, 200, 230),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Text(
-                              "Select File",
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                color: const Color.fromARGB(122, 17, 36, 88),
+                      InkWell(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              backgroundColor: darkMode
+                                  ? const Color.fromARGB(246, 150, 182, 197)
+                                  : const Color.fromARGB(246, 232, 242, 247),
+                              content: Container(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.6,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "Choose Option",
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        color: const Color.fromARGB(
+                                          200,
+                                          83,
+                                          154,
+                                          212,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 15),
+                                    Redirect(
+                                      "Talk TO Document",
+                                      Icons.abc_sharp,
+                                    ),
+                                    Redirect(
+                                      "Summerize Document",
+                                      Icons.abc_sharp,
+                                    ),
+                                    Redirect("Create Quiz", Icons.abc_sharp),
+                                    Redirect(
+                                      "Create FlashCards",
+                                      Icons.abc_sharp,
+                                    ),
+                                    SizedBox(height: 30),
+                                    Icon(
+                                      Icons.menu_book_outlined,
+                                      color: Colors.black26,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            Icon(
-                              Icons.folder_open_outlined,
-                              color: Colors.black38,
+                          );
+                        },
+                        child: Container(
+                          padding: EdgeInsets.fromLTRB(30, 10, 30, 10),
+                          width: 165,
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              width: 2,
+                              color: const Color.fromARGB(118, 81, 116, 139),
                             ),
-                          ],
+                            borderRadius: BorderRadius.circular(8),
+                            color: darkMode
+                                ? const Color.fromARGB(179, 164, 200, 230)
+                                : const Color.fromARGB(255, 164, 200, 230),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              Text(
+                                "Select File",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  color: const Color.fromARGB(122, 17, 36, 88),
+                                ),
+                              ),
+                              Icon(
+                                Icons.folder_open_outlined,
+                                color: Colors.black38,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -304,4 +356,19 @@ class _HomeState extends State<Home> {
       ),
     );
   }
+}
+
+Widget Redirect(String Title, IconData icon) {
+  return Container(
+    padding: EdgeInsets.all(10),
+    margin: EdgeInsets.all(15),
+    decoration: BoxDecoration(
+      border: Border.all(width: 2, color: Colors.black38),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [Text(Title), Icon(icon)],
+    ),
+  );
 }

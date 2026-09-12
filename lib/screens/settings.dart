@@ -97,11 +97,25 @@ class _SettingsState extends State<Settings> {
                           showDialog(
                             context: context,
                             builder: (_) => AlertDialog(
+                              actions: [
+                                InkWell(child: Text("Confirm")),
+                                SizedBox(width: 5),
+                                InkWell(
+                                  onTap: () => Navigator.pop(context),
+                                  child: Text("Cancel"),
+                                ),
+                              ],
                               content: Container(
-                                height: 200,
+                                height: 100,
                                 child: Column(
                                   children: [
-                                    Text("Are You Sure You want Logout"),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text(
+                                          "You Are About To Log Out ",
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -138,42 +152,48 @@ class _SettingsState extends State<Settings> {
               Card(Icons.colorize_outlined, "Theme", darkMode, (value) {
                 _setDarkMode(value);
               }),
-              Card(Icons.colorize_outlined, "Upgade To Premium", premium, (
-                value,
-              ) {
-                setState(() {
-                  premium = value;
-                });
+              Card(
+                Icons.workspace_premium_outlined,
+                "Upgade To Premium",
+                premium,
+                (value) {
+                  setState(() {
+                    premium = value;
+                  });
 
-                if (value) {
-                  showDialog(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      content: Container(
-                        height: 400,
-                        child: Column(children: [Text("Upgrade to Premium")]),
+                  if (value) {
+                    showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        content: Container(
+                          height: 400,
+                          child: Column(children: [Text("Upgrade to Premium")]),
+                        ),
                       ),
-                    ),
-                  );
-                }
+                    );
+                  }
 
-                setState(() {
-                  premium = false;
-                });
-              }),
-              Card(Icons.colorize_outlined, "Rate Us", rate, (value) {
+                  setState(() {
+                    premium = false;
+                  });
+                },
+              ),
+              Card(Icons.star_border_outlined, "Rate Us", rate, (value) {
                 setState(() {
                   rate = value;
                 });
               }),
-              Card(Icons.colorize_outlined, "Check Out Similar Apps", apps, (
-                value,
-              ) {
-                setState(() {
-                  apps = value;
-                });
-              }),
-              Card(Icons.colorize_outlined, "Support Us?", support, (value) {
+              Card(
+                Icons.app_registration_outlined,
+                "Check Out Similar Apps",
+                apps,
+                (value) {
+                  setState(() {
+                    apps = value;
+                  });
+                },
+              ),
+              Card(Icons.face_6_outlined, "Support Us?", support, (value) {
                 setState(() {
                   support = value;
                 });
@@ -239,7 +259,7 @@ Widget Card(IconData icon, String Title, bool active, ValueChanged func) {
               Text(
                 Title,
                 style: TextStyle(
-                  color: darkMode ? Colors.white70 : Colors.black45,
+                  color: darkMode ? Colors.white70 : Colors.black54,
                 ),
               ),
             ],
