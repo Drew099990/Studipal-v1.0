@@ -1,6 +1,7 @@
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
 import 'package:studipal/screens/search.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -12,6 +13,20 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   bool _search = false;
   bool darkMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final themeBox = Hive.box("theme");
+
+    if (themeBox.isEmpty) {
+      themeBox.put("dark", darkMode);
+    }
+
+    darkMode = themeBox.get("dark", defaultValue: false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(

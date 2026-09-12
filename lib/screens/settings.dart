@@ -1,5 +1,6 @@
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class Settings extends StatefulWidget {
   Settings({super.key});
@@ -15,6 +16,31 @@ bool support = false;
 bool apps = false;
 
 class _SettingsState extends State<Settings> {
+  late Box themeBox;
+
+  @override
+  void initState() {
+    super.initState();
+
+    themeBox = Hive.box("theme");
+
+    // First run: seed the box with a default value.
+    if (themeBox.isEmpty) {
+      themeBox.put("dark", darkMode);
+    }
+
+    // Load the saved value into the in-memory flag used by the UI.
+    darkMode = themeBox.get("dark", defaultValue: false);
+  }
+
+  void _setDarkMode(bool value) {
+    setState(() {
+      darkMode = value;
+    });
+    // Persist the choice so it's still set next time the app opens.
+    themeBox.put("dark", value);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -110,11 +136,7 @@ class _SettingsState extends State<Settings> {
                 color: darkMode ? Colors.white10 : Colors.black45,
               ),
               Card(Icons.colorize_outlined, "Theme", darkMode, (value) {
-                setState(() {
-                  setState(() {
-                    darkMode = value;
-                  });
-                });
+                _setDarkMode(value);
               }),
               Card(Icons.colorize_outlined, "Upgade To Premium", premium, (
                 value,
@@ -135,7 +157,6 @@ class _SettingsState extends State<Settings> {
                   );
                 }
 
-                ;
                 setState(() {
                   premium = false;
                 });

@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import 'package:hive_flutter/hive_flutter.dart';
 
 class Search extends StatefulWidget {
   const Search({super.key});
@@ -9,6 +10,19 @@ class Search extends StatefulWidget {
 
 class _SearchState extends State<Search> {
   bool darkMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final themeBox = Hive.box("theme");
+
+    if (themeBox.isEmpty) {
+      themeBox.put("dark", darkMode);
+    }
+
+    darkMode = themeBox.get("dark", defaultValue: false);
+  }
 
   @override
   Widget build(BuildContext context) {

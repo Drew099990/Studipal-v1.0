@@ -4,6 +4,7 @@ import 'package:studipal/screens/quizzes/combined.dart';
 import 'package:studipal/screens/quizzes/essay.dart';
 import 'package:studipal/screens/quizzes/flash.dart';
 import 'package:studipal/screens/quizzes/mutiple.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class Quiz extends StatefulWidget {
   const Quiz({super.key});

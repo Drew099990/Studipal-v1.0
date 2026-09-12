@@ -1,5 +1,6 @@
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class Talk extends StatefulWidget {
   const Talk({super.key});
@@ -12,6 +13,19 @@ class _TalkState extends State<Talk> {
   bool darkMode = false;
   bool show = true;
   bool uploaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final themeBox = Hive.box("theme");
+
+    if (themeBox.isEmpty) {
+      themeBox.put("dark", darkMode);
+    }
+
+    darkMode = themeBox.get("dark", defaultValue: false);
+  }
 
   @override
   void dispose() {
