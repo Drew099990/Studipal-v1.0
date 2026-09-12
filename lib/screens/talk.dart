@@ -143,6 +143,14 @@ class _TalkState extends State<Talk> {
                                                 Icon(Icons.smart_toy_outlined),
                                                 Text(
                                                   "Hello there, what would you like to know about the document?",
+                                                  style: TextStyle(
+                                                    color: const Color.fromARGB(
+                                                      188,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                    ),
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -166,7 +174,12 @@ class _TalkState extends State<Talk> {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Icon(Icons.face_5_outlined),
-                                                Text("what is murphys law?"),
+                                                Text(
+                                                  "what is murphys law?",
+                                                  style: TextStyle(
+                                                    color: Colors.black45,
+                                                  ),
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -250,9 +263,12 @@ class _TalkState extends State<Talk> {
                             );
                           }
                         },
-                        child: Icon(
-                          Icons.smart_toy_outlined,
-                          color: darkMode ? Colors.white70 : Colors.black45,
+                        child: Padding(
+                          padding: const EdgeInsets.all(1.0),
+                          child: Icon(
+                            Icons.smart_toy_outlined,
+                            color: darkMode ? Colors.white70 : Colors.black45,
+                          ),
                         ),
                       ),
                     ],

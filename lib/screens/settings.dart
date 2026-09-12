@@ -165,7 +165,7 @@ class _SettingsState extends State<Settings> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: DashedBorder(
-                      color: darkMode ? Colors.white10 : Colors.black26,
+                      color: darkMode ? Colors.white10 : Colors.black12,
                       width: 3,
                       dashLength: 8,
                       dashGap: 4,
@@ -177,12 +177,12 @@ class _SettingsState extends State<Settings> {
                       Text(
                         "Powered By Sleepy Panda",
                         style: TextStyle(
-                          color: darkMode ? Colors.white30 : Colors.black45,
+                          color: darkMode ? Colors.white30 : Colors.black38,
                         ),
                       ),
                       Icon(
                         Icons.touch_app_outlined,
-                        color: darkMode ? Colors.white30 : Colors.black45,
+                        color: darkMode ? Colors.white30 : Colors.black38,
                       ),
                     ],
                   ),

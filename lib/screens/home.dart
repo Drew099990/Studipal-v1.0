@@ -34,13 +34,24 @@ class _HomeState extends State<Home> {
                             context: context,
                             builder: (_) => AlertDialog(
                               title: Container(
-                                height: 70,
+                                height: 90,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     InkWell(
                                       onTap: () => Navigator.pop(context),
-                                      child: Icon(Icons.cancel_outlined),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: Icon(
+                                          Icons.cancel_outlined,
+                                          color: const Color.fromARGB(
+                                            97,
+                                            6,
+                                            19,
+                                            43,
+                                          ),
+                                        ),
+                                      ),
                                     ),
 
                                     SizedBox(height: 10),
@@ -50,7 +61,7 @@ class _HomeState extends State<Home> {
                                           print("hi");
                                         },
                                         autocorrect: true,
-                                        autofocus: true,
+
                                         decoration: InputDecoration(
                                           suffixIcon: Icon(Icons.search),
                                           isDense: true,
@@ -68,7 +79,14 @@ class _HomeState extends State<Home> {
                               content: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(5),
-                                  border: Border.all(color: Colors.black38),
+                                  border: Border.all(
+                                    color: const Color.fromARGB(
+                                      175,
+                                      116,
+                                      151,
+                                      212,
+                                    ),
+                                  ),
                                 ),
                                 height: 300,
                                 child: Column(

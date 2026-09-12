@@ -1,8 +1,16 @@
 import "package:flutter/material.dart";
 
-class Flash extends StatelessWidget {
+class Flash extends StatefulWidget {
   Flash({super.key});
+
+  @override
+  State<Flash> createState() => _FlashState();
+}
+
+class _FlashState extends State<Flash> {
   bool darkMode = false;
+
+  bool show = false;
 
   @override
   Widget build(BuildContext context) {
@@ -89,26 +97,108 @@ class Flash extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 10),
-                Container(
-                  margin: EdgeInsets.all(10),
-                  padding: EdgeInsets.all(15),
-                  height: MediaQuery.of(context).size.height * 0.67,
-                  width: MediaQuery.of(context).size.width * 0.95,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      width: 4,
-                      color: const Color.fromARGB(131, 110, 173, 245),
-                    ),
+
+                InkWell(
+                  onTap: () {
+                    setState(() {
+                      show = !show;
+                    });
+                  },
+                  child: Column(
+                    children: [
+                      show
+                          ? Container(
+                              margin: EdgeInsets.all(10),
+                              padding: EdgeInsets.all(15),
+                              height: MediaQuery.of(context).size.height * 0.6,
+                              width: MediaQuery.of(context).size.width * 0.95,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                border: Border.all(
+                                  width: 4,
+                                  color: const Color.fromARGB(
+                                    166,
+                                    164,
+                                    200,
+                                    230,
+                                  ),
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  "to find Inner peace ?".toUpperCase(),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black45,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Container(
+                              margin: EdgeInsets.all(10),
+                              padding: EdgeInsets.all(15),
+                              height: MediaQuery.of(context).size.height * 0.6,
+                              width: MediaQuery.of(context).size.width * 0.95,
+                              decoration: BoxDecoration(
+                                color: const Color.fromARGB(111, 164, 200, 230),
+                                borderRadius: BorderRadius.circular(15),
+                                border: Border.all(
+                                  width: 4,
+                                  color: const Color.fromARGB(
+                                    131,
+                                    110,
+                                    173,
+                                    245,
+                                  ),
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  "what is true purpose ?".toUpperCase(),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black45,
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ],
                   ),
-                  child: Center(
-                    child: Text(
-                      "what is true purpose ?".toUpperCase(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black45,
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.fromLTRB(25, 8, 25, 8),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            width: 2,
+                            color: const Color.fromARGB(146, 35, 105, 163),
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          "<< Prev",
+                          style: TextStyle(color: Colors.black54),
+                        ),
                       ),
-                    ),
+                      Container(
+                        padding: EdgeInsets.fromLTRB(25, 8, 25, 8),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            width: 2,
+                            color: const Color.fromARGB(146, 35, 105, 163),
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          "Next >>",
+                          style: TextStyle(color: Colors.black54),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

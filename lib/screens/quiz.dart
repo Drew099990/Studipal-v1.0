@@ -75,9 +75,12 @@ class _TalkState extends State<Quiz> {
                               ),
                             ],
                           ),
-                          Icon(
-                            Icons.smart_toy_outlined,
-                            color: darkMode ? Colors.white70 : Colors.black45,
+                          Padding(
+                            padding: const EdgeInsets.all(1.0),
+                            child: Icon(
+                              Icons.refresh_outlined,
+                              color: darkMode ? Colors.white70 : Colors.black45,
+                            ),
                           ),
                         ],
                       ),
