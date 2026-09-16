@@ -53,6 +53,7 @@ class _HomeState extends State<Home> {
                           showDialog(
                             context: context,
                             builder: (_) => AlertDialog(
+                              backgroundColor: Colors.white,
                               title: Container(
                                 height: 90,
                                 child: Column(
@@ -288,7 +289,7 @@ class _HomeState extends State<Home> {
                             builder: (_) => AlertDialog(
                               backgroundColor: darkMode
                                   ? const Color.fromARGB(209, 173, 218, 240)
-                                  : const Color.fromARGB(246, 232, 242, 247),
+                                  : const Color.fromARGB(249, 238, 243, 245),
                               content: Container(
                                 height:
                                     MediaQuery.of(context).size.height * 0.6,

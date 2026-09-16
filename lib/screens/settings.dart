@@ -14,6 +14,10 @@ bool premium = false;
 bool rate = false;
 bool support = false;
 bool apps = false;
+bool showBeta = false;
+bool logged = false;
+bool register = false;
+bool hoverLogin = false;
 
 class _SettingsState extends State<Settings> {
   late Box themeBox;
@@ -49,121 +53,397 @@ class _SettingsState extends State<Settings> {
       child: SafeArea(
         child: Container(
           color: darkMode ? const Color.fromARGB(184, 5, 10, 27) : Colors.white,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Opacity(
-                opacity: 0.8,
-                child: Container(
-                  margin: EdgeInsets.all(10),
+          height: MediaQuery.of(context).size.height,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Opacity(
+                  opacity: 0.8,
+                  child: Container(
+                    margin: EdgeInsets.all(10),
 
-                  padding: EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      width: 3,
-                      color: darkMode ? Colors.white24 : Colors.black26,
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        width: 3,
+                        color: darkMode ? Colors.white24 : Colors.black26,
+                      ),
+                      borderRadius: BorderRadius.circular(15),
                     ),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
 
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            "Studi",
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontWeight: FontWeight(900),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              "Studi",
+                              style: TextStyle(
+                                color: Colors.blue,
+                                fontWeight: FontWeight(900),
+                              ),
                             ),
-                          ),
-                          Text(
-                            "Pal",
-                            style: TextStyle(
-                              fontWeight: FontWeight(900),
+                            Text(
+                              "Pal",
+                              style: TextStyle(
+                                fontWeight: FontWeight(900),
+                                color: darkMode
+                                    ? Colors.white70
+                                    : Colors.black45,
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.menu_book_rounded,
                               color: darkMode ? Colors.white70 : Colors.black45,
                             ),
-                          ),
-                          SizedBox(width: 4),
-                          Icon(
-                            Icons.menu_book_rounded,
-                            color: darkMode ? Colors.white70 : Colors.black45,
-                          ),
-                        ],
-                      ),
-                      InkWell(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (_) => AlertDialog(
-                              actions: [
-                                InkWell(child: Text("Confirm")),
-                                SizedBox(width: 5),
-                                InkWell(
-                                  onTap: () => Navigator.pop(context),
-                                  child: Text(
-                                    "Cancel",
-                                    style: TextStyle(color: Colors.black38),
-                                  ),
-                                ),
-                              ],
-                              content: Container(
-                                height: 50,
-                                child: Column(
-                                  children: [
-                                    Expanded(
-                                      child: Center(
-                                        child: Text(
-                                          "You are about to Logout. ",
-                                          style: TextStyle(
-                                            fontStyle: FontStyle.italic,
-                                            fontSize: 17,
-                                          ),
-                                        ),
+                          ],
+                        ),
+                        InkWell(
+                          onTap: () {
+                            if (logged) {
+                              showDialog(
+                                context: context,
+                                builder: (_) => AlertDialog(
+                                  actions: [
+                                    InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          logged = false;
+                                          Navigator.pop(context);
+                                        });
+                                      },
+                                      child: Text("Confirm"),
+                                    ),
+                                    SizedBox(width: 5),
+                                    InkWell(
+                                      onTap: () => Navigator.pop(context),
+                                      child: Text(
+                                        "Cancel",
+                                        style: TextStyle(color: Colors.black38),
                                       ),
                                     ),
                                   ],
+                                  content: Container(
+                                    height: 50,
+                                    child: Column(
+                                      children: [
+                                        Expanded(
+                                          child: Center(
+                                            child: Text(
+                                              "You are about to Logout. ",
+                                              style: TextStyle(
+                                                fontStyle: FontStyle.italic,
+                                                fontSize: 17,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
-                        child: Icon(
-                          Icons.logout_outlined,
-                          color: darkMode ? Colors.white70 : Colors.black45,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                              );
+                            } else {
+                              showDialog(
+                                context: context,
+                                builder: (_) {
+                                  return StatefulBuilder(
+                                    builder: (BuildContext context, setState) {
+                                      return AlertDialog(
+                                        backgroundColor: Colors.white,
+                                        contentPadding: EdgeInsets.all(0),
+                                        content: Container(
+                                          width: MediaQuery.of(context)
+                                              .size
+                                              .width,
+                                          height:
+                                              MediaQuery.of(context)
+                                                  .size
+                                                  .height *
+                                              0.5,
 
-              SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(
-                  "SETTINGS",
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: darkMode ? Colors.white70 : Colors.black45,
-                    fontWeight: FontWeight(700),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              SizedBox(height: 50),
+                                              Text(
+                                                register
+                                                    ? "Register"
+                                                    : "Log In",
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 25,
+                                                  color: darkMode
+                                                      ? const Color.fromARGB(
+                                                          255,
+                                                          23,
+                                                          43,
+                                                          78,
+                                                        )
+                                                      : const Color.fromARGB(
+                                                          172,
+                                                          68,
+                                                          137,
+                                                          255,
+                                                        ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      height:
+                                                          MediaQuery.of(context)
+                                                              .size
+                                                              .height *
+                                                          0.5,
+
+                                                      width:
+                                                          MediaQuery.of(context)
+                                                              .size
+                                                              .width *
+                                                          0.70,
+                                                      margin: EdgeInsets.all(
+                                                        10,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        border: Border.all(
+                                                          width: 2,
+                                                          color: Colors
+                                                              .transparent,
+                                                        ),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              10,
+                                                            ),
+                                                      ),
+                                                      child: Column(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .center,
+                                                        children: [
+                                                          Container(
+                                                            margin:
+                                                                EdgeInsets.all(
+                                                                  10,
+                                                                ),
+                                                            width: 350,
+                                                            child: Column(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: [
+                                                                Text("Email:"),
+                                                                TextField(
+                                                                  decoration: InputDecoration(
+                                                                    isDense:
+                                                                        true,
+                                                                    prefixIcon:
+                                                                        Icon(
+                                                                          Icons
+                                                                              .person_2_outlined,
+                                                                        ),
+                                                                    hintText: "sleepypanda@gmail.com",
+                                                                    border:
+                                                                        OutlineInputBorder(),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+
+                                                          Container(
+                                                            margin:
+                                                                EdgeInsets.all(
+                                                                  10,
+                                                                ),
+
+                                                            width: 350,
+                                                            child: Column(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: [
+                                                                Text(
+                                                                  "Password:",
+                                                                ),
+                                                                TextField(
+                                                                  decoration: InputDecoration(
+                                                                    prefixIcon:
+                                                                        Icon(
+                                                                          Icons
+                                                                              .remove_red_eye_outlined,
+                                                                        ),
+                                                                    hintText: "*******",
+                                                                    border:
+                                                                        OutlineInputBorder(),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          SizedBox(height: 20),
+                                                          InkWell(
+                                                            onTap: () {},
+                                                            onHover: (value) {
+                                                              if (value) {
+                                                                setState(() {
+                                                                  hoverLogin =
+                                                                      true;
+                                                                });
+                                                              } else {
+                                                                setState(() {
+                                                                  hoverLogin =
+                                                                      false;
+                                                                });
+                                                              }
+                                                            },
+                                                            child: AnimatedContainer(
+                                                              duration: Duration(
+                                                                milliseconds:
+                                                                    300,
+                                                              ),
+                                                              padding:
+                                                                  EdgeInsets.fromLTRB(
+                                                                    25,
+                                                                    4,
+                                                                    25,
+                                                                    4,
+                                                                  ),
+                                                              decoration: BoxDecoration(
+                                                                color:
+                                                                    hoverLogin
+                                                                    ? const Color.fromARGB(
+                                                                        215,
+                                                                        58,
+                                                                        77,
+                                                                        109,
+                                                                      )
+                                                                    : Colors
+                                                                          .transparent,
+                                                                border: Border.all(
+                                                                  width: 2,
+                                                                  color:
+                                                                      const Color.fromARGB(
+                                                                        113,
+                                                                        9,
+                                                                        41,
+                                                                        78,
+                                                                      ),
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius.circular(
+                                                                      10,
+                                                                    ),
+                                                              ),
+                                                              child: Text(
+                                                                register
+                                                                    ? "register"
+                                                                    : "Login",
+                                                                style: TextStyle(
+                                                                  fontWeight:
+                                                                      FontWeight(
+                                                                        420,
+                                                                      ),
+                                                                  color:
+                                                                      hoverLogin
+                                                                      ? Colors
+                                                                            .white70
+                                                                      : Colors
+                                                                            .black87,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          SizedBox(height: 15),
+                                                          Padding(
+                                                            padding:
+                                                                const EdgeInsets.all(
+                                                                  8.0,
+                                                                ),
+                                                            child: InkWell(
+                                                              onTap: () {
+                                                                setState(() {
+                                                                  setState(() {
+                                                                    register =
+                                                                        !register;
+                                                                  });
+                                                                });
+                                                              },
+                                                              child: Text(
+                                                                register
+                                                                    ? "Already Have An Account?"
+                                                                    : "Create a New Account",
+                                                                style: TextStyle(
+                                                                  color: Colors
+                                                                      .black54,
+                                                                  decoration:
+                                                                      TextDecoration
+                                                                          .underline,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              );
+                            }
+                          },
+                          child: Icon(
+                            logged
+                                ? Icons.login_outlined
+                                : Icons.logout_outlined,
+                            color: darkMode ? Colors.white70 : Colors.black45,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Divider(
-                height: 10,
-                thickness: 2,
-                color: darkMode ? Colors.white10 : Colors.black45,
-              ),
-              Card(Icons.colorize_outlined, "Theme", darkMode, (value) {
-                _setDarkMode(value);
-              }),
-              Card(
-                Icons.workspace_premium_outlined,
-                "Upgade To Premium",
-                premium,
-                (value) {
+
+                SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    "SETTINGS",
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: darkMode ? Colors.white70 : Colors.black45,
+                      fontWeight: FontWeight(700),
+                    ),
+                  ),
+                ),
+                Divider(
+                  height: 10,
+                  thickness: 2,
+                  color: darkMode ? Colors.white10 : Colors.black45,
+                ),
+                Card(Icons.colorize_outlined, "Theme", darkMode, (value) {
+                  _setDarkMode(value);
+                }),
+                Card(Icons.workspace_premium_outlined, "Upgade To Premium", premium, (
+                  value,
+                ) {
                   setState(() {
                     premium = value;
                   });
@@ -171,11 +451,255 @@ class _SettingsState extends State<Settings> {
                   if (value) {
                     showDialog(
                       context: context,
-                      builder: (_) => AlertDialog(
-                        content: Container(
-                          height: 400,
-                          child: Column(children: [Text("Upgrade to Premium")]),
-                        ),
+                      builder: (_) => StatefulBuilder(
+                        builder: (BuildContext context, setState) {
+                          return AlertDialog(
+                            backgroundColor: Colors.white,
+                            content: Container(
+                              height: 450,
+                              child: showBeta
+                                  ? Column(
+                                      children: [
+                                        Text(
+                                          "Become a beta Tester",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        Column(
+                                          children: [
+                                            SizedBox(height: 20),
+                                            Padding(
+                                              padding: const EdgeInsets.all(
+                                                8.0,
+                                              ),
+                                              child: Text(
+                                                "gain access to apps and games currently in development and be one of the first people to try them out and help sculpt it to its final version",
+                                                style: TextStyle(
+                                                  fontStyle: FontStyle.italic,
+                                                ),
+                                              ),
+                                            ),
+
+                                            SizedBox(height: 10),
+                                            Padding(
+                                              padding: const EdgeInsets.all(
+                                                8.0,
+                                              ),
+                                              child: Text(
+                                                "Email:",
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                            Center(
+                                              child: Container(
+                                                width: 250,
+                                                child: TextField(
+                                                  autocorrect: true,
+                                                  decoration: InputDecoration(
+                                                    isDense: true,
+                                                    hintText:
+                                                        "sleepypanda@gmail.com",
+                                                    border:
+                                                        OutlineInputBorder(),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(height: 20),
+                                            Center(
+                                              child: InkWell(
+                                                hoverColor: Colors.transparent,
+
+                                                onTap: () {},
+                                                child: Container(
+                                                  margin: EdgeInsets.all(15),
+                                                  padding: EdgeInsets.fromLTRB(
+                                                    30,
+                                                    4,
+                                                    30,
+                                                    4,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          10,
+                                                        ),
+                                                    border: Border.all(
+                                                      width: 2,
+                                                      color:
+                                                          const Color.fromARGB(
+                                                            185,
+                                                            21,
+                                                            83,
+                                                            78,
+                                                          ),
+                                                    ),
+                                                    color: showBeta
+                                                        ? const Color.fromARGB(
+                                                            211,
+                                                            54,
+                                                            110,
+                                                            117,
+                                                          )
+                                                        : const Color.fromARGB(
+                                                            255,
+                                                            54,
+                                                            110,
+                                                            117,
+                                                          ),
+                                                  ),
+                                                  child: Text(
+                                                    "Submit",
+                                                    style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: showBeta
+                                                          ? Colors.white60
+                                                          : Colors.white70,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(height: 25),
+                                            InkWell(
+                                              onTap: () {
+                                                setState(() {
+                                                  showBeta = false;
+                                                });
+                                              },
+                                              child: Text(
+                                                "Improve your experience?",
+                                                style: TextStyle(
+                                                  color: Colors.black54,
+                                                  decoration:
+                                                      TextDecoration.underline,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    )
+                                  : Column(
+                                      children: [
+                                        Text(
+                                          "Upgrade to Premium",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Perks(
+                                                Icons.abc,
+                                                "Remove all Ads",
+                                                context,
+                                              ),
+                                              Perks(
+                                                Icons.abc,
+                                                "unlimited uploads and storage ",
+                                                context,
+                                              ),
+                                              Perks(
+                                                Icons.abc,
+                                                "unlimited refreshes requests ",
+                                                context,
+                                              ),
+                                              Perks(
+                                                Icons.abc,
+                                                "Break Timer now has sound Notification",
+                                                context,
+                                              ),
+                                              Perks(
+                                                Icons.abc,
+                                                "More Generated Quizzes and Flash Cards ",
+                                                context,
+                                              ),
+                                              SizedBox(height: 15),
+                                              Center(
+                                                child: InkWell(
+                                                  onTap: () {},
+
+                                                  child: Container(
+                                                    padding:
+                                                        EdgeInsets.fromLTRB(
+                                                          20,
+                                                          4,
+                                                          20,
+                                                          4,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            10,
+                                                          ),
+                                                      color: showBeta
+                                                          ? const Color.fromARGB(
+                                                              61,
+                                                              28,
+                                                              95,
+                                                              126,
+                                                            )
+                                                          : Colors.transparent,
+                                                      border: Border.all(
+                                                        width: 3,
+                                                        color:
+                                                            const Color.fromARGB(
+                                                              96,
+                                                              28,
+                                                              95,
+                                                              126,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                    child: Text(
+                                                      "\$9.99 lifetime",
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color:
+                                                            const Color.fromARGB(
+                                                              184,
+                                                              2,
+                                                              24,
+                                                              34,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        InkWell(
+                                          onTap: () {
+                                            setState(() {
+                                              showBeta = true;
+                                            });
+                                          },
+                                          child: Text(
+                                            "Become a Beta Tester?",
+                                            style: TextStyle(
+                                              decoration:
+                                                  TextDecoration.underline,
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(height: 10),
+                                      ],
+                                    ),
+                            ),
+                          );
+                        },
                       ),
                     );
                   }
@@ -183,60 +707,60 @@ class _SettingsState extends State<Settings> {
                   setState(() {
                     premium = false;
                   });
-                },
-              ),
-              Card(Icons.star_border_outlined, "Rate Us", rate, (value) {
-                setState(() {
-                  rate = value;
-                });
-              }),
-              Card(
-                Icons.app_registration_outlined,
-                "Check Out Similar Apps",
-                apps,
-                (value) {
+                }),
+                Card(Icons.star_border_outlined, "Rate Us", rate, (value) {
                   setState(() {
-                    apps = value;
+                    rate = value;
                   });
-                },
-              ),
-              Card(Icons.face_6_outlined, "Support Us?", support, (value) {
-                setState(() {
-                  support = value;
-                });
-              }),
+                }),
+                Card(
+                  Icons.app_registration_outlined,
+                  "Check Out Similar Apps",
+                  apps,
+                  (value) {
+                    setState(() {
+                      apps = value;
+                    });
+                  },
+                ),
+                Card(Icons.face_6_outlined, "Support Us?", support, (value) {
+                  setState(() {
+                    support = value;
+                  });
+                }),
 
-              SizedBox(height: 30),
-              Center(
-                child: Container(
-                  padding: EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: DashedBorder(
-                      color: darkMode ? Colors.white10 : Colors.black12,
-                      width: 3,
-                      dashLength: 8,
-                      dashGap: 4,
-                      borderRadius: BorderRadius.circular(15),
+                SizedBox(height: 30),
+                Center(
+                  child: Container(
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: DashedBorder(
+                        color: darkMode ? Colors.white10 : Colors.black12,
+                        width: 3,
+                        dashLength: 8,
+                        dashGap: 4,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
                     ),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        "Powered By Sleepy Panda",
-                        style: TextStyle(
+                    child: Column(
+                      children: [
+                        Text(
+                          "Powered By Sleepy Panda",
+                          style: TextStyle(
+                            color: darkMode ? Colors.white30 : Colors.black38,
+                          ),
+                        ),
+                        Icon(
+                          Icons.touch_app_outlined,
                           color: darkMode ? Colors.white30 : Colors.black38,
                         ),
-                      ),
-                      Icon(
-                        Icons.touch_app_outlined,
-                        color: darkMode ? Colors.white30 : Colors.black38,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -288,6 +812,39 @@ Widget Card(IconData icon, String Title, bool active, ValueChanged func) {
           ),
         ],
       ),
+    ),
+  );
+}
+
+Widget Perks(IconData icon, String perk, BuildContext context) {
+  return Container(
+    margin: EdgeInsets.fromLTRB(5, 10, 5, 10),
+    padding: EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      border: Border.all(width: 2, color: const Color.fromARGB(176, 8, 45, 54)),
+      borderRadius: BorderRadius.circular(15),
+    ),
+
+    child: Row(
+      children: [
+        Icon(
+          Icons.star_border_outlined,
+          color: const Color.fromARGB(207, 23, 67, 97),
+        ),
+        Container(
+          width: MediaQuery.of(context).size.width * 0.50,
+          child: Text(
+            perk,
+            maxLines: 3,
+            softWrap: true,
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              fontStyle: FontStyle.italic,
+              color: Colors.black54,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

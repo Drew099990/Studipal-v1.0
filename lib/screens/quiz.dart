@@ -4,6 +4,7 @@ import 'package:studipal/screens/quizzes/combined.dart';
 import 'package:studipal/screens/quizzes/essay.dart';
 import 'package:studipal/screens/quizzes/flash.dart';
 import 'package:studipal/screens/quizzes/mutiple.dart';
+import 'package:studipal/screens/Alarm.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 class Quiz extends StatefulWidget {
@@ -122,7 +123,7 @@ class _TalkState extends State<Quiz> {
                         uploaded
                             ? ShowQuiz(context, darkMode)
                             : upload(darkMode),
-                        SizedBox(height: 50),
+                        SizedBox(height: 20),
                         Center(
                           child: Column(
                             children: [
@@ -278,6 +279,9 @@ Widget ShowQuiz(BuildContext context, bool darkMode) {
       }),
       Quizet("Flash Cards", Icons.gamepad_outlined, darkMode, () {
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => Flash()));
+      }),
+      Quizet("Break Timer", Icons.alarm_add_outlined, darkMode, () {
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => Alarm()));
       }),
     ],
   );
