@@ -1,5 +1,7 @@
 import "package:flutter/material.dart";
+import 'package:file_picker/file_picker.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:studipal/screens/talktodocuments/document_viewer.dart';
 
 class Talk2 extends StatefulWidget {
   Talk2({super.key});
@@ -12,6 +14,7 @@ class _EssayState extends State<Talk2> {
   bool darkMode = false;
 
   bool uploaded = false;
+  PlatformFile? selectedFile;
 
   @override
   void initState() {
@@ -321,11 +324,54 @@ class _EssayState extends State<Talk2> {
                 ),
                 Divider(),
                 SizedBox(height: 10),
+                uploaded
+                    ? Expanded(
+                        child: DocumentViewer(
+                          file: selectedFile!,
+                          darkMode: darkMode,
+                          onSelectAnother: _pickFile,
+                        ),
+                      )
+                    : Expanded(
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'Select a PDF or Word document',
+                                style: TextStyle(fontSize: 16),
+                              ),
+                              const SizedBox(height: 24),
+                              ElevatedButton.icon(
+                                onPressed: _pickFile,
+                                icon: const Icon(Icons.folder_open_outlined),
+                                label: const Text('Select File'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _pickFile() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'doc', 'docx'],
+    );
+
+    if (!mounted || result.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      selectedFile = result.first;
+      uploaded = true;
+    });
   }
 }

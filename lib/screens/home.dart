@@ -348,7 +348,7 @@ class _HomeState extends State<Home> {
                         },
                         child: Container(
                           padding: EdgeInsets.fromLTRB(30, 10, 30, 10),
-                          width: 165,
+                          width: 170,
                           decoration: BoxDecoration(
                             border: Border.all(
                               width: 2,
@@ -363,15 +363,11 @@ class _HomeState extends State<Home> {
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               Text(
-                                "Select File",
+                                "Select Options",
                                 style: TextStyle(
                                   fontWeight: FontWeight.w500,
                                   color: Colors.black38,
                                 ),
-                              ),
-                              Icon(
-                                Icons.folder_open_outlined,
-                                color: Colors.black38,
                               ),
                             ],
                           ),

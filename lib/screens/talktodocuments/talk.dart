@@ -1,6 +1,8 @@
 import 'package:dashed_border/dashed_border.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:studipal/screens/talktodocuments/document_viewer.dart';
 
 class Talk extends StatefulWidget {
   const Talk({super.key});
@@ -13,6 +15,7 @@ class _TalkState extends State<Talk> {
   bool darkMode = false;
   bool show = true;
   bool uploaded = false;
+  PlatformFile? selectedFile;
 
   @override
   void initState() {
@@ -290,7 +293,13 @@ class _TalkState extends State<Talk> {
                 ),
               ),
               uploaded
-                  ? Uploaded()
+                  ? Expanded(
+                      child: DocumentViewer(
+                        file: selectedFile!,
+                        darkMode: darkMode,
+                        onSelectAnother: _pickFile,
+                      ),
+                    )
                   : Expanded(
                       child: Center(
                         child: Column(
@@ -341,11 +350,7 @@ class _TalkState extends State<Talk> {
                             SizedBox(height: 50),
 
                             InkWell(
-                              onTap: () {
-                                setState(() {
-                                  uploaded = !uploaded;
-                                });
-                              },
+                              onTap: _pickFile,
                               child: Container(
                                 padding: EdgeInsets.fromLTRB(30, 10, 30, 10),
                                 width: 165,
@@ -398,8 +403,20 @@ class _TalkState extends State<Talk> {
       ),
     );
   }
-}
 
-Widget Uploaded() {
-  return Column(children: [Text("hi")]);
+  Future<void> _pickFile() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'doc', 'docx'],
+    );
+
+    if (!mounted || result.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      selectedFile = result.first;
+      uploaded = true;
+    });
+  }
 }
