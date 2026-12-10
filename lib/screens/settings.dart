@@ -1,4 +1,5 @@
 import 'package:dashed_border/dashed_border.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -17,10 +18,13 @@ bool apps = false;
 bool showBeta = false;
 bool logged = false;
 bool register = false;
-bool hoverLogin = false;
+bool tryLogin = false;
+bool _showPass = false;
 
 class _SettingsState extends State<Settings> {
   late Box themeBox;
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   @override
   void initState() {
@@ -35,6 +39,14 @@ class _SettingsState extends State<Settings> {
 
     // Load the saved value into the in-memory flag used by the UI.
     darkMode = themeBox.get("dark", defaultValue: false);
+    logged = FirebaseAuth.instance.currentUser != null;
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   void _setDarkMode(bool value) {
@@ -108,11 +120,13 @@ class _SettingsState extends State<Settings> {
                                 builder: (_) => AlertDialog(
                                   actions: [
                                     InkWell(
-                                      onTap: () {
+                                      onTap: () async {
+                                        await FirebaseAuth.instance.signOut();
+                                        if (!context.mounted) return;
                                         setState(() {
                                           logged = false;
-                                          Navigator.pop(context);
                                         });
+                                        Navigator.pop(context);
                                       },
                                       child: Text("Confirm"),
                                     ),
@@ -146,33 +160,102 @@ class _SettingsState extends State<Settings> {
                                 ),
                               );
                             } else {
+                              _emailController.clear();
+                              _passwordController.clear();
+                              tryLogin = false;
+                              String? errorMessage;
+
                               showDialog(
                                 context: context,
                                 builder: (_) {
                                   return StatefulBuilder(
-                                    builder: (BuildContext context, setState) {
+                                    builder: (
+                                      BuildContext dialogContext,
+                                      setDialogState,
+                                    ) {
+                                      Future<void> submit() async {
+                                        final email = _emailController.text.trim();
+                                        final password = _passwordController.text;
+
+                                        if (email.isEmpty || password.isEmpty) {
+                                          setDialogState(() {
+                                            errorMessage =
+                                                "Email and password are required.";
+                                          });
+                                          return;
+                                        }
+
+                                        setDialogState(() {
+                                          tryLogin = true;
+                                          errorMessage = null;
+                                        });
+
+                                        try {
+                                          if (register) {
+                                            await FirebaseAuth.instance
+                                                .createUserWithEmailAndPassword(
+                                              email: email,
+                                              password: password,
+                                            );
+                                          } else {
+                                            await FirebaseAuth.instance
+                                                .signInWithEmailAndPassword(
+                                              email: email,
+                                              password: password,
+                                            );
+                                          }
+
+                                          if (!mounted) return;
+                                          setState(() {
+                                            logged = true;
+                                            tryLogin = false;
+                                          });
+                                          if (dialogContext.mounted) {
+                                            Navigator.pop(dialogContext);
+                                          }
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                register
+                                                    ? "Account created successfully."
+                                                    : "Logged in successfully.",
+                                              ),
+                                            ),
+                                          );
+                                        } on FirebaseAuthException catch (e) {
+                                          setDialogState(() {
+                                            tryLogin = false;
+                                            errorMessage =
+                                                e.message ?? "Authentication failed.";
+                                          });
+                                        } catch (_) {
+                                          setDialogState(() {
+                                            tryLogin = false;
+                                            errorMessage =
+                                                "Something went wrong. Please try again.";
+                                          });
+                                        }
+                                      }
+
                                       return AlertDialog(
                                         backgroundColor: Colors.white,
                                         contentPadding: EdgeInsets.all(0),
                                         content: Container(
-                                          width: MediaQuery.of(context)
+                                          width: MediaQuery.of(dialogContext)
                                               .size
                                               .width,
                                           height:
-                                              MediaQuery.of(context)
+                                              MediaQuery.of(dialogContext)
                                                   .size
                                                   .height *
-                                              0.5,
-
+                                              0.55,
                                           child: Column(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.center,
                                             children: [
                                               SizedBox(height: 50),
                                               Text(
-                                                register
-                                                    ? "Register"
-                                                    : "Log In",
+                                                register ? "Register" : "Log In",
                                                 style: TextStyle(
                                                   fontWeight: FontWeight.bold,
                                                   fontSize: 25,
@@ -194,65 +277,49 @@ class _SettingsState extends State<Settings> {
                                               Expanded(
                                                 child: Row(
                                                   mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
+                                                      MainAxisAlignment.center,
                                                   children: [
                                                     Container(
-                                                      height:
-                                                          MediaQuery.of(context)
-                                                              .size
-                                                              .height *
-                                                          0.5,
-
                                                       width:
-                                                          MediaQuery.of(context)
+                                                          MediaQuery.of(dialogContext)
                                                               .size
                                                               .width *
                                                           0.70,
-                                                      margin: EdgeInsets.all(
-                                                        10,
-                                                      ),
+                                                      margin: EdgeInsets.all(10),
                                                       decoration: BoxDecoration(
                                                         border: Border.all(
                                                           width: 2,
-                                                          color: Colors
-                                                              .transparent,
+                                                          color: Colors.transparent,
                                                         ),
                                                         borderRadius:
-                                                            BorderRadius.circular(
-                                                              10,
-                                                            ),
+                                                            BorderRadius.circular(10),
                                                       ),
                                                       child: Column(
                                                         mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .center,
+                                                            MainAxisAlignment.center,
                                                         crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .center,
+                                                            CrossAxisAlignment.center,
                                                         children: [
                                                           Container(
-                                                            margin:
-                                                                EdgeInsets.all(
-                                                                  10,
-                                                                ),
+                                                            margin: EdgeInsets.all(10),
                                                             width: 350,
                                                             child: Column(
                                                               crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
+                                                                  CrossAxisAlignment.start,
                                                               children: [
                                                                 Text("Email:"),
                                                                 TextField(
-                                                                  decoration: InputDecoration(
-                                                                    isDense:
-                                                                        true,
-                                                                    prefixIcon:
-                                                                        Icon(
-                                                                          Icons
-                                                                              .person_2_outlined,
-                                                                        ),
-                                                                    hintText: "sleepypanda@gmail.com",
+                                                                  controller:
+                                                                      _emailController,
+                                                                  keyboardType: TextInputType
+                                                                      .emailAddress,
+                                                                  decoration:
+                                                                      InputDecoration(
+                                                                    isDense: true,
+                                                                    prefixIcon: Icon(Icons
+                                                                        .person_2_outlined),
+                                                                    hintText:
+                                                                        "sleepypanda@gmail.com",
                                                                     border:
                                                                         OutlineInputBorder(),
                                                                   ),
@@ -260,29 +327,35 @@ class _SettingsState extends State<Settings> {
                                                               ],
                                                             ),
                                                           ),
-
                                                           Container(
-                                                            margin:
-                                                                EdgeInsets.all(
-                                                                  10,
-                                                                ),
-
+                                                            margin: EdgeInsets.all(10),
                                                             width: 350,
                                                             child: Column(
                                                               crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
+                                                                  CrossAxisAlignment.start,
                                                               children: [
-                                                                Text(
-                                                                  "Password:",
-                                                                ),
+                                                                Text("Password:"),
                                                                 TextField(
-                                                                  decoration: InputDecoration(
-                                                                    prefixIcon:
-                                                                        Icon(
-                                                                          Icons
-                                                                              .remove_red_eye_outlined,
-                                                                        ),
+                                                                  controller:
+                                                                      _passwordController,
+                                                                  obscureText: !_showPass,
+                                                                  decoration:
+                                                                      InputDecoration(
+                                                                    prefixIcon: InkWell(
+                                                                      onTap: () {
+                                                                        setDialogState(() {
+                                                                          _showPass =
+                                                                              !_showPass;
+                                                                        });
+                                                                      },
+                                                                      child: Icon(
+                                                                        _showPass
+                                                                            ? Icons
+                                                                                .visibility_off_outlined
+                                                                            : Icons
+                                                                                .remove_red_eye_outlined,
+                                                                      ),
+                                                                    ),
                                                                     hintText: "*******",
                                                                     border:
                                                                         OutlineInputBorder(),
@@ -291,106 +364,113 @@ class _SettingsState extends State<Settings> {
                                                               ],
                                                             ),
                                                           ),
+                                                          if (errorMessage != null)
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsets.symmetric(
+                                                                horizontal: 10,
+                                                              ),
+                                                              child: Text(
+                                                                errorMessage!,
+                                                                style: TextStyle(
+                                                                  color: Colors.red.shade700,
+                                                                  fontSize: 12,
+                                                                ),
+                                                                textAlign: TextAlign.center,
+                                                              ),
+                                                            ),
                                                           SizedBox(height: 20),
                                                           InkWell(
-                                                            onTap: () {},
-                                                            onHover: (value) {
-                                                              if (value) {
-                                                                setState(() {
-                                                                  hoverLogin =
-                                                                      true;
-                                                                });
-                                                              } else {
-                                                                setState(() {
-                                                                  hoverLogin =
-                                                                      false;
-                                                                });
-                                                              }
-                                                            },
+                                                            onTap: tryLogin ? null : submit,
                                                             child: AnimatedContainer(
                                                               duration: Duration(
                                                                 milliseconds:
-                                                                    300,
+                                                                    darkMode ? 300 : 0,
                                                               ),
-                                                              padding:
-                                                                  EdgeInsets.fromLTRB(
-                                                                    25,
-                                                                    4,
-                                                                    25,
-                                                                    4,
-                                                                  ),
+                                                              padding: EdgeInsets.fromLTRB(
+                                                                25,
+                                                                4,
+                                                                25,
+                                                                4,
+                                                              ),
                                                               decoration: BoxDecoration(
-                                                                color:
-                                                                    hoverLogin
-                                                                    ? const Color.fromARGB(
-                                                                        215,
-                                                                        58,
-                                                                        77,
-                                                                        109,
-                                                                      )
-                                                                    : Colors
-                                                                          .transparent,
+                                                                color: tryLogin
+                                                                    ? (darkMode
+                                                                        ? const Color.fromARGB(
+                                                                            215, 58, 77, 109)
+                                                                        : const Color.fromARGB(
+                                                                            255, 132, 170, 236))
+                                                                    : Colors.transparent,
                                                                 border: Border.all(
                                                                   width: 2,
-                                                                  color:
-                                                                      const Color.fromARGB(
-                                                                        113,
-                                                                        9,
-                                                                        41,
-                                                                        78,
-                                                                      ),
+                                                                  color: darkMode
+                                                                      ? const Color.fromARGB(
+                                                                          113, 9, 41, 78)
+                                                                      : const Color.fromARGB(
+                                                                          131,
+                                                                          113,
+                                                                          157,
+                                                                          233,
+                                                                        ),
                                                                 ),
                                                                 borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      10,
-                                                                    ),
+                                                                    BorderRadius.circular(10),
                                                               ),
                                                               child: Text(
                                                                 register
-                                                                    ? "register"
-                                                                    : "Login",
+                                                                    ? (tryLogin
+                                                                        ? "creating"
+                                                                        : "register")
+                                                                    : (tryLogin
+                                                                        ? "Logging"
+                                                                        : "Login"),
                                                                 style: TextStyle(
-                                                                  fontWeight:
-                                                                      FontWeight(
-                                                                        420,
-                                                                      ),
-                                                                  color:
-                                                                      hoverLogin
-                                                                      ? Colors
-                                                                            .white70
-                                                                      : Colors
-                                                                            .black87,
+                                                                  fontWeight: FontWeight(420),
+                                                                  color: tryLogin
+                                                                      ? Colors.white70
+                                                                      : Colors.black87,
                                                                 ),
                                                               ),
                                                             ),
                                                           ),
                                                           SizedBox(height: 15),
                                                           Padding(
-                                                            padding:
-                                                                const EdgeInsets.all(
-                                                                  8.0,
-                                                                ),
+                                                            padding: const EdgeInsets.all(8.0),
                                                             child: InkWell(
-                                                              onTap: () {
-                                                                setState(() {
-                                                                  setState(() {
-                                                                    register =
-                                                                        !register;
-                                                                  });
-                                                                });
-                                                              },
-                                                              child: Text(
-                                                                register
-                                                                    ? "Already Have An Account?"
-                                                                    : "Create a New Account",
-                                                                style: TextStyle(
-                                                                  color: Colors
-                                                                      .black54,
-                                                                  decoration:
-                                                                      TextDecoration
-                                                                          .underline,
-                                                                ),
-                                                              ),
+                                                              onTap: tryLogin
+                                                                  ? null
+                                                                  : () {
+                                                                      setDialogState(() {
+                                                                        register = !register;
+                                                                        errorMessage = null;
+                                                                      });
+                                                                    },
+                                                              child: tryLogin
+                                                                  ? SizedBox(
+                                                                      height: 10,
+                                                                      child:
+                                                                          CircularProgressIndicator(
+                                                                        color: darkMode
+                                                                            ? const Color.fromARGB(
+                                                                                136, 4, 21, 36)
+                                                                            : const Color.fromARGB(
+                                                                                255,
+                                                                                149,
+                                                                                180,
+                                                                                233,
+                                                                              ),
+                                                                      ),
+                                                                    )
+                                                                  : Text(
+                                                                      register
+                                                                          ? "Already Have An Account?"
+                                                                          : "Create a New Account",
+                                                                      style: TextStyle(
+                                                                        color: Colors.black54,
+                                                                        decoration: TextDecoration
+                                                                            .underline,
+                                                                      ),
+                                                                    ),
                                                             ),
                                                           ),
                                                         ],
@@ -759,6 +839,7 @@ class _SettingsState extends State<Settings> {
                     ),
                   ),
                 ),
+                SizedBox(height: 20),
               ],
             ),
           ),

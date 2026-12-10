@@ -6,10 +6,14 @@ import 'package:studipal/screens/search.dart';
 import 'package:studipal/screens/settings.dart';
 import 'package:studipal/screens/talktodocuments/talk.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import "package:firebase_core/firebase_core.dart";
+
+import "firebase_options.dart";
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.openBox("theme");
   runApp(const MyApp());
 }
