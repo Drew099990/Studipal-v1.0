@@ -282,9 +282,24 @@ class _TalkState extends State<Talk> {
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(1.0),
-                          child: Icon(
-                            Icons.smart_toy_outlined,
-                            color: darkMode ? Colors.white70 : Colors.black45,
+                          child: Row(
+                            spacing: 5,
+                            children: [
+                              Text(
+                                "Ask AI",
+                                style: TextStyle(
+                                  color: darkMode
+                                      ? Colors.white70
+                                      : Colors.black87,
+                                ),
+                              ),
+                              Icon(
+                                Icons.smart_toy_outlined,
+                                color: darkMode
+                                    ? Colors.white70
+                                    : Colors.black45,
+                              ),
+                            ],
                           ),
                         ),
                       ),

@@ -307,14 +307,25 @@ class _EssayState extends State<Talk2> {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            border: Border.all(width: 2, color: Colors.black26),
+                            border: Border.all(width: 2, color: Colors.black38),
                             borderRadius: BorderRadius.circular(50),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(4.0),
-                            child: Icon(
-                              Icons.smart_toy_outlined,
-                              color: darkMode ? Colors.white70 : Colors.black45,
+                            child: Row(
+                              spacing: 4,
+                              children: [
+                                Text(
+                                  "Ask AI",
+                                  style: TextStyle(color: Colors.black54),
+                                ),
+                                Icon(
+                                  Icons.smart_toy_outlined,
+                                  color: darkMode
+                                      ? Colors.white70
+                                      : Colors.black45,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -322,7 +333,7 @@ class _EssayState extends State<Talk2> {
                     ],
                   ),
                 ),
-                Divider(),
+
                 SizedBox(height: 10),
                 uploaded
                     ? Expanded(
@@ -338,14 +349,41 @@ class _EssayState extends State<Talk2> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               const Text(
-                                'Select a PDF or Word document',
+                                'Select a PDF document',
                                 style: TextStyle(fontSize: 16),
                               ),
                               const SizedBox(height: 24),
                               ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color.fromARGB(
+                                    38,
+                                    24,
+                                    86,
+                                    168,
+                                  ),
+                                  foregroundColor: const Color.fromARGB(
+                                    215,
+                                    15,
+                                    46,
+                                    90,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
                                 onPressed: _pickFile,
                                 icon: const Icon(Icons.folder_open_outlined),
-                                label: const Text('Select File'),
+                                label: const Text(
+                                  'Select File',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Color.fromARGB(137, 22, 58, 112),
+                                  ),
+                                ),
                               ),
                             ],
                           ),

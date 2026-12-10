@@ -94,9 +94,17 @@ class _TalkState extends State<Quiz> {
                           ),
                           Padding(
                             padding: const EdgeInsets.all(1.0),
-                            child: Icon(
-                              Icons.refresh_outlined,
-                              color: darkMode ? Colors.white70 : Colors.black45,
+                            child: Row(
+                              spacing: 4,
+                              children: [
+                                Text("Refresh"),
+                                Icon(
+                                  Icons.refresh_outlined,
+                                  color: darkMode
+                                      ? Colors.white70
+                                      : Colors.black45,
+                                ),
+                              ],
                             ),
                           ),
                         ],

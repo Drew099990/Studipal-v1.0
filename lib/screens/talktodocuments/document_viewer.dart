@@ -102,10 +102,13 @@ class _DocumentViewerState extends State<DocumentViewer> {
 
     return Column(
       children: [
+        Divider(height: 1, color: Colors.black12),
+
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
           child: Row(
             children: [
+              Divider(height: 1, color: Colors.black12),
               Expanded(
                 child: Text(
                   widget.file.name,
@@ -113,14 +116,22 @@ class _DocumentViewerState extends State<DocumentViewer> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: widget.darkMode ? Colors.white70 : Colors.black87,
+                    color: widget.darkMode ? Colors.white70 : Colors.black45,
                   ),
                 ),
               ),
               TextButton.icon(
                 onPressed: widget.onSelectAnother,
-                icon: const Icon(Icons.folder_open_outlined),
-                label: const Text('Change'),
+                icon: Icon(
+                  Icons.folder_open_outlined,
+                  color: widget.darkMode ? Colors.white70 : Colors.black54,
+                ),
+                label: Text(
+                  'Change',
+                  style: TextStyle(
+                    color: widget.darkMode ? Colors.white70 : Colors.black54,
+                  ),
+                ),
               ),
             ],
           ),
