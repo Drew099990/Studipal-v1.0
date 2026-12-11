@@ -1,7 +1,64 @@
 import 'dart:async';
 
 import "package:flutter/material.dart";
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
+final FlutterLocalNotificationsPlugin _notifications =
+    FlutterLocalNotificationsPlugin();
+bool _notificationsInitialized = false;
+
+Future<void> _initializeNotifications() async {
+  if (_notificationsInitialized) {
+    return;
+  }
+
+  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+  const iosSettings = DarwinInitializationSettings(
+    requestAlertPermission: true,
+    requestBadgePermission: true,
+    requestSoundPermission: true,
+  );
+  const settings = InitializationSettings(
+    android: androidSettings,
+    iOS: iosSettings,
+  );
+
+  await _notifications.initialize(settings: settings);
+  await _notifications
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >()
+      ?.requestNotificationsPermission();
+  _notificationsInitialized = true;
+}
+
+Future<void> _showTimerCompleteNotification() async {
+  await _initializeNotifications();
+  const details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'study_timer',
+      'Study timer',
+      channelDescription: 'Notifications when a study timer finishes',
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    ),
+  );
+
+  await _notifications.show(
+    id: 0,
+    title: 'Timer complete',
+    body: 'your break is over, lets get back to it .',
+    notificationDetails: details,
+  );
+}
 
 class Alarm extends StatefulWidget {
   const Alarm({super.key});
@@ -25,6 +82,7 @@ class _EssayState extends State<Alarm> {
   @override
   void initState() {
     super.initState();
+    _initializeNotifications();
 
     final themeBox = Hive.box("theme");
 
@@ -38,22 +96,27 @@ class _EssayState extends State<Alarm> {
   Timer? timer;
 
   void tick() {
-    if (stopTime == minutes) {
-      countDown = false;
+    if (seconds < 59) {
+      setState(() => seconds++);
+      return;
+    }
+
+    if (minutes + 1 >= stopTime) {
+      setState(() {
+        minutes = stopTime;
+        seconds = 0;
+        countDown = false;
+      });
       timer?.cancel();
       timer = null;
-    } else {
-      if (seconds < 60) {
-        setState(() {
-          seconds++;
-        });
-      } else {
-        setState(() {
-          seconds = 0;
-          minutes++;
-        });
-      }
+      _showTimerCompleteNotification();
+      return;
     }
+
+    setState(() {
+      minutes++;
+      seconds = 0;
+    });
   }
 
   void toggleTimer() {

@@ -410,19 +410,27 @@ class _HomeState extends State<Home> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const AlertDialog(
+      builder: (_) => AlertDialog(
         content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 20),
-            Expanded(child: Text('Creating from your document...')),
+            CircularProgressIndicator(
+              color: darkMode
+                  ? Colors.black54
+                  : const Color.fromARGB(141, 68, 137, 255),
+            ),
+            const SizedBox(width: 20),
+            const Expanded(child: Text('Creating from your document...')),
           ],
         ),
       ),
     );
 
     try {
-      final result = await generateDocumentAction(file, action);
+      final result = await generateDocumentAction(
+        file,
+        action,
+        questionCount: action == DocumentAction.combined ? 50 : 20,
+      );
       if (!mounted) {
         return;
       }

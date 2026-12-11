@@ -127,14 +127,22 @@ class _DocumentHelperBotState extends State<DocumentHelperBot> {
       child: Column(
         children: [
           const SizedBox(height: 10),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.smart_toy_outlined),
+              Icon(
+                Icons.smart_toy_outlined,
+                color: widget.darkMode ? Colors.white70 : Colors.black54,
+              ),
               SizedBox(width: 6),
               Text(
-                'Document Helper Bot',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                'Helper Bot',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: widget.darkMode
+                      ? Colors.white70
+                      : const Color.fromARGB(136, 33, 72, 156),
+                ),
               ),
             ],
           ),
@@ -181,11 +189,14 @@ class _DocumentHelperBotState extends State<DocumentHelperBot> {
               child: SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.blueAccent,
+                ),
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 22),
             child: Row(
               children: [
                 Expanded(
@@ -204,13 +215,15 @@ class _DocumentHelperBotState extends State<DocumentHelperBot> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton(
-                  onPressed: widget.file == null || _isLoading
-                      ? null
-                      : _sendMessage,
-                  icon: const Icon(Icons.send),
-                  color: Colors.blue,
-                ),
+                widget.file != null
+                    ? IconButton(
+                        onPressed: widget.file == null || _isLoading
+                            ? null
+                            : _sendMessage,
+                        icon: const Icon(Icons.send),
+                        color: Colors.blue,
+                      )
+                    : SizedBox(),
               ],
             ),
           ),

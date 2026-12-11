@@ -13,6 +13,7 @@ class Combined extends StatefulWidget {
 
 class _CombinedState extends State<Combined> {
   bool darkMode = false;
+  final Map<int, String> _selectedAnswers = {};
 
   @override
   void initState() {
@@ -29,6 +30,8 @@ class _CombinedState extends State<Combined> {
 
   @override
   Widget build(BuildContext context) {
+    final questionCount = widget.questions.length;
+
     return Scaffold(
       body: Container(
         color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
@@ -37,18 +40,20 @@ class _CombinedState extends State<Combined> {
             color: darkMode
                 ? const Color.fromARGB(184, 5, 10, 27)
                 : Colors.white,
-            child: ListView.builder(
-              itemCount: 41,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return _buildHeader(context);
-                }
-                if (index <= 20) {
-                  return _buildMultipleChoice(index);
-                }
-                return _buildEssay(index - 20);
-              },
-            ),
+            child: questionCount == 0
+                ? const Center(child: Text('No questions were generated.'))
+                : ListView.builder(
+                    itemCount: (questionCount * 2) + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return _buildHeader(context);
+                      }
+                      if (index <= questionCount) {
+                        return _buildMultipleChoice(index);
+                      }
+                      return _buildEssay(index - questionCount);
+                    },
+                  ),
           ),
         ),
       ),
@@ -114,7 +119,10 @@ class _CombinedState extends State<Combined> {
         ),
         const Divider(),
         const SizedBox(height: 10),
-        _buildSectionTitle('Multiple Choice section', '20 questions'),
+        _buildSectionTitle(
+          'Multiple Choice section',
+          '${widget.questions.length} questions',
+        ),
         const SizedBox(height: 10),
       ],
     );
@@ -124,6 +132,8 @@ class _CombinedState extends State<Combined> {
     final quiz = widget.questions[index - 1];
     final question = quiz.question;
     final answers = quiz.options;
+    final selectedAnswer = _selectedAnswers[index];
+    final hasAnswered = selectedAnswer != null;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
@@ -149,10 +159,34 @@ class _CombinedState extends State<Combined> {
             ),
           ),
           const SizedBox(height: 10),
-          ...answers.map((answer) => _answerOption(answer)),
-          if (index == 20) ...[
+          ...answers.map(
+            (answer) => _answerOption(
+              answer,
+              isCorrect: answer == quiz.answer,
+              isSelected: answer == selectedAnswer,
+              showResult: hasAnswered,
+              onTap: () {
+                setState(() => _selectedAnswers[index] = answer);
+              },
+            ),
+          ),
+          if (hasAnswered)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              child: Text(
+                'Correct answer: ${quiz.answer}',
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          if (index == widget.questions.length) ...[
             const SizedBox(height: 10),
-            _buildSectionTitle('Essay section', '20 questions'),
+            _buildSectionTitle(
+              'Essay section',
+              '${widget.questions.length} questions',
+            ),
           ],
           const SizedBox(height: 10),
         ],
@@ -232,24 +266,44 @@ class _CombinedState extends State<Combined> {
     );
   }
 
-  Widget _answerOption(String answer) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 5, 20, 5),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        border: Border.all(
-          width: 2,
-          color: darkMode ? Colors.white54 : Colors.black26,
+  Widget _answerOption(
+    String answer, {
+    required bool isCorrect,
+    required bool isSelected,
+    required bool showResult,
+    required VoidCallback onTap,
+  }) {
+    final resultColor = showResult
+        ? isCorrect
+              ? Colors.green
+              : isSelected
+              ? Colors.red
+              : null
+        : null;
+
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(20, 5, 20, 5),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: resultColor?.withValues(alpha: 0.15),
+          border: Border.all(
+            width: 2,
+            color: resultColor ?? (darkMode ? Colors.white54 : Colors.black26),
+          ),
+          borderRadius: BorderRadius.circular(8),
         ),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Center(
-        child: Text(
-          answer,
-          style: TextStyle(
-            color: darkMode
-                ? Colors.white54
-                : const Color.fromARGB(155, 0, 0, 0),
+        child: Center(
+          child: Text(
+            answer,
+            style: TextStyle(
+              color:
+                  resultColor ??
+                  (darkMode
+                      ? Colors.white54
+                      : const Color.fromARGB(155, 0, 0, 0)),
+            ),
           ),
         ),
       ),

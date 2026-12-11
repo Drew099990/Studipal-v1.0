@@ -40,8 +40,9 @@ Future<PlatformFile?> pickDocument() async {
 
 Future<Object> generateDocumentAction(
   PlatformFile file,
-  DocumentAction action,
-) async {
+  DocumentAction action, {
+  int questionCount = 20,
+}) async {
   final documentText = limitDocumentContext(await extractDocumentText(file));
   if (documentText.isEmpty) {
     throw StateError('The selected document has no readable text.');
@@ -49,7 +50,7 @@ Future<Object> generateDocumentAction(
 
   final response = await open_router.getDocumentTaskResponse(
     documentText: documentText,
-    taskInstructions: _instructions(action),
+    taskInstructions: _instructions(action, questionCount),
   );
   final decoded = _decodeJson(response);
 
@@ -61,11 +62,11 @@ Future<Object> generateDocumentAction(
       }
       return summary.trim();
     case DocumentAction.multipleChoice:
-      return _decodeMultipleChoiceQuestions(decoded);
+      return _decodeMultipleChoiceQuestions(decoded, questionCount);
     case DocumentAction.essay:
-      return _decodeEssayQuestions(decoded);
+      return _decodeEssayQuestions(decoded, questionCount);
     case DocumentAction.combined:
-      return _decodeCombinedQuestions(decoded);
+      return _decodeCombinedQuestions(decoded, questionCount);
     case DocumentAction.flashCards:
       final cards = decoded['flashCards'];
       if (cards is! List || cards.isEmpty) {
@@ -85,21 +86,24 @@ Future<Object> generateDocumentAction(
   }
 }
 
-String _instructions(DocumentAction action) {
+String _instructions(DocumentAction action, int questionCount) {
   switch (action) {
     case DocumentAction.summary:
       return 'Create a clear, well-organized summary of the document. '
           'Return JSON: {"summary":"..."}';
     case DocumentAction.multipleChoice:
-      return 'Create exactly 20 multiple-choice questions from the document. '
+      return 'Create exactly $questionCount multiple-choice questions from the '
+          'document. '
           'Return JSON with a questions array. Each item has question, options '
           '(an array of exactly four strings), and answer (the exact correct '
           'option).';
     case DocumentAction.essay:
-      return 'Create exactly 20 essay questions from the document. Return '
+      return 'Create exactly $questionCount essay questions from the document. '
+          'Return '
           'JSON with a questions array. Each item has question and answer.';
     case DocumentAction.combined:
-      return 'Create exactly 20 combined quiz items from the document. '
+      return 'Create exactly $questionCount combined quiz items from the '
+          'document. '
           'Return JSON with a questions array. Each item has question, options '
           '(an array of exactly four strings), answer (the exact correct '
           'option), essayQuestion, and essayAnswer.';
@@ -109,7 +113,10 @@ String _instructions(DocumentAction action) {
   }
 }
 
-List<QuizData> _decodeMultipleChoiceQuestions(Map<String, dynamic> decoded) {
+List<QuizData> _decodeMultipleChoiceQuestions(
+  Map<String, dynamic> decoded,
+  int questionCount,
+) {
   return _decodeQuestionList(decoded)
       .map((item) {
         return QuizData(
@@ -123,7 +130,10 @@ List<QuizData> _decodeMultipleChoiceQuestions(Map<String, dynamic> decoded) {
       .toList(growable: false);
 }
 
-List<QuizData> _decodeEssayQuestions(Map<String, dynamic> decoded) {
+List<QuizData> _decodeEssayQuestions(
+  Map<String, dynamic> decoded,
+  int questionCount,
+) {
   return _decodeQuestionList(decoded)
       .map((item) {
         return QuizData(
@@ -137,7 +147,10 @@ List<QuizData> _decodeEssayQuestions(Map<String, dynamic> decoded) {
       .toList(growable: false);
 }
 
-List<QuizData> _decodeCombinedQuestions(Map<String, dynamic> decoded) {
+List<QuizData> _decodeCombinedQuestions(
+  Map<String, dynamic> decoded,
+  int questionCount,
+) {
   return _decodeQuestionList(decoded)
       .map((item) {
         return QuizData(
@@ -153,10 +166,8 @@ List<QuizData> _decodeCombinedQuestions(Map<String, dynamic> decoded) {
 
 List<Map<dynamic, dynamic>> _decodeQuestionList(Map<String, dynamic> decoded) {
   final questions = decoded['questions'];
-  if (questions is! List || questions.length != 20) {
-    throw const FormatException(
-      'OpenRouter did not return exactly 20 questions.',
-    );
+  if (questions is! List || questions.isEmpty) {
+    throw const FormatException('OpenRouter did not return any questions.');
   }
 
   return questions

@@ -14,7 +14,7 @@ int count = 0;
 
 class _MultipleState extends State<Multiple> {
   bool darkMode = true;
-  bool uploaded = false;
+  final Map<int, String> _selectedAnswers = {};
 
   @override
   void initState() {
@@ -31,6 +31,8 @@ class _MultipleState extends State<Multiple> {
 
   @override
   Widget build(BuildContext context) {
+    final questionCount = widget.questions.length;
+
     return Scaffold(
       body: Container(
         color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
@@ -40,15 +42,17 @@ class _MultipleState extends State<Multiple> {
             color: darkMode
                 ? const Color.fromARGB(184, 5, 10, 27)
                 : Colors.white,
-            child: ListView.builder(
-              itemCount: 21,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return _buildHeader(context);
-                }
-                return _buildQuestion(index);
-              },
-            ),
+            child: questionCount == 0
+                ? const Center(child: Text('No questions were generated.'))
+                : ListView.builder(
+                    itemCount: questionCount + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return _buildHeader(context);
+                      }
+                      return _buildQuestion(index);
+                    },
+                  ),
           ),
         ),
       ),
@@ -125,7 +129,7 @@ class _MultipleState extends State<Multiple> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                'Score : 20',
+                'Score : ${widget.questions.length}',
                 style: TextStyle(
                   color: darkMode ? Colors.white54 : Colors.black45,
                 ),
@@ -141,6 +145,8 @@ class _MultipleState extends State<Multiple> {
     final quiz = widget.questions[index - 1];
     final questionNumber = index;
     final answers = quiz.options;
+    final selectedAnswer = _selectedAnswers[index];
+    final hasAnswered = selectedAnswer != null;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
@@ -166,7 +172,29 @@ class _MultipleState extends State<Multiple> {
             ),
           ),
           const SizedBox(height: 10),
-          ...answers.map((answer) => answerOption(answer, darkMode)),
+          ...answers.map(
+            (answer) => answerOption(
+              answer: answer,
+              darkMode: darkMode,
+              isCorrect: answer == quiz.answer,
+              isSelected: answer == selectedAnswer,
+              showResult: hasAnswered,
+              onTap: () {
+                setState(() => _selectedAnswers[index] = answer);
+              },
+            ),
+          ),
+          if (hasAnswered)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              child: Text(
+                'Correct answer: ${quiz.answer}',
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           const SizedBox(height: 10),
         ],
       ),
@@ -174,29 +202,50 @@ class _MultipleState extends State<Multiple> {
   }
 }
 
-Widget answerOption(String answer, bool darkMode) {
-  return Container(
-    margin: EdgeInsets.all(20),
-    padding: EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      border: Border.all(
-        width: 2,
-        color: darkMode ? Colors.white54 : Colors.black26,
-      ),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          answer,
-          style: TextStyle(
-            color: darkMode
-                ? Colors.white54
-                : const Color.fromARGB(155, 0, 0, 0),
-          ),
+Widget answerOption({
+  required String answer,
+  required bool darkMode,
+  required bool isCorrect,
+  required bool isSelected,
+  required bool showResult,
+  required VoidCallback onTap,
+}) {
+  final resultColor = showResult
+      ? isCorrect
+            ? Colors.green
+            : isSelected
+            ? Colors.red
+            : null
+      : null;
+
+  return InkWell(
+    onTap: onTap,
+    child: Container(
+      margin: const EdgeInsets.fromLTRB(20, 5, 20, 5),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: resultColor?.withValues(alpha: 0.15),
+        border: Border.all(
+          width: 2,
+          color: resultColor ?? (darkMode ? Colors.white54 : Colors.black26),
         ),
-      ],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            answer,
+            style: TextStyle(
+              color:
+                  resultColor ??
+                  (darkMode
+                      ? Colors.white54
+                      : const Color.fromARGB(155, 0, 0, 0)),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
