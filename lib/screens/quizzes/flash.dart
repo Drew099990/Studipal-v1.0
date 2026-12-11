@@ -1,8 +1,11 @@
 import "package:flutter/material.dart";
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:studipal/screens/document_actions.dart';
 
 class Flash extends StatefulWidget {
-  Flash({super.key});
+  const Flash({super.key, this.cards = const []});
+
+  final List<FlashCardData> cards;
 
   @override
   State<Flash> createState() => _FlashState();
@@ -26,6 +29,7 @@ class _FlashState extends State<Flash> {
   }
 
   bool show = false;
+  int cardIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +128,7 @@ class _FlashState extends State<Flash> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              "Question 1/10",
+                              "Question ${cardIndex + 1}/${widget.cards.isEmpty ? 10 : widget.cards.length}",
                               style: TextStyle(
                                 color: darkMode
                                     ? Colors.white38
@@ -180,7 +184,10 @@ class _FlashState extends State<Flash> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      "to find Inner peace ".toUpperCase(),
+                                      (widget.cards.isEmpty
+                                              ? "to find Inner peace "
+                                              : widget.cards[cardIndex].answer)
+                                          .toUpperCase(),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         color: Colors.black45,
@@ -222,7 +229,12 @@ class _FlashState extends State<Flash> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      "what is true purpose ?".toUpperCase(),
+                                      (widget.cards.isEmpty
+                                              ? "what is true purpose ?"
+                                              : widget
+                                                    .cards[cardIndex]
+                                                    .question)
+                                          .toUpperCase(),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         color: darkMode
@@ -240,43 +252,75 @@ class _FlashState extends State<Flash> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          Container(
-                            padding: EdgeInsets.fromLTRB(25, 8, 25, 8),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                width: 2,
-                                color: darkMode
-                                    ? const Color.fromARGB(90, 110, 173, 245)
-                                    : const Color.fromARGB(131, 110, 173, 245),
+                          InkWell(
+                            onTap: widget.cards.isEmpty || cardIndex == 0
+                                ? null
+                                : () {
+                                    setState(() {
+                                      cardIndex--;
+                                      show = false;
+                                    });
+                                  },
+                            child: Container(
+                              padding: EdgeInsets.fromLTRB(25, 8, 25, 8),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  width: 2,
+                                  color: darkMode
+                                      ? const Color.fromARGB(90, 110, 173, 245)
+                                      : const Color.fromARGB(
+                                          131,
+                                          110,
+                                          173,
+                                          245,
+                                        ),
+                                ),
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              "<< Prev",
-                              style: TextStyle(
-                                color: darkMode
-                                    ? Colors.white54
-                                    : Colors.black54,
+                              child: Text(
+                                "<< Prev",
+                                style: TextStyle(
+                                  color: darkMode
+                                      ? Colors.white54
+                                      : Colors.black54,
+                                ),
                               ),
                             ),
                           ),
-                          Container(
-                            padding: EdgeInsets.fromLTRB(25, 8, 25, 8),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                width: 2,
-                                color: darkMode
-                                    ? const Color.fromARGB(90, 110, 173, 245)
-                                    : const Color.fromARGB(131, 110, 173, 245),
+                          InkWell(
+                            onTap:
+                                widget.cards.isEmpty ||
+                                    cardIndex == widget.cards.length - 1
+                                ? null
+                                : () {
+                                    setState(() {
+                                      cardIndex++;
+                                      show = false;
+                                    });
+                                  },
+                            child: Container(
+                              padding: EdgeInsets.fromLTRB(25, 8, 25, 8),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  width: 2,
+                                  color: darkMode
+                                      ? const Color.fromARGB(90, 110, 173, 245)
+                                      : const Color.fromARGB(
+                                          131,
+                                          110,
+                                          173,
+                                          245,
+                                        ),
+                                ),
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              "Next >>",
-                              style: TextStyle(
-                                color: darkMode
-                                    ? Colors.white54
-                                    : Colors.black54,
+                              child: Text(
+                                "Next >>",
+                                style: TextStyle(
+                                  color: darkMode
+                                      ? Colors.white54
+                                      : Colors.black54,
+                                ),
                               ),
                             ),
                           ),

@@ -4,7 +4,7 @@ import "package:flutter/material.dart";
 import 'package:hive_flutter/hive_flutter.dart';
 
 class Alarm extends StatefulWidget {
-  Alarm({super.key});
+  const Alarm({super.key});
 
   @override
   State<Alarm> createState() => _EssayState();
@@ -17,7 +17,7 @@ class _EssayState extends State<Alarm> {
   int minutes = 0;
   int hour = 0;
   int custom = 5;
-  int StopTime = 9;
+  int stopTime = 9;
   bool tapCustom = false;
   bool uploaded = false;
   bool tapSecondary = false;
@@ -37,8 +37,8 @@ class _EssayState extends State<Alarm> {
 
   Timer? timer;
 
-  void Tick() {
-    if (StopTime == minutes) {
+  void tick() {
+    if (stopTime == minutes) {
       countDown = false;
       timer?.cancel();
       timer = null;
@@ -57,7 +57,7 @@ class _EssayState extends State<Alarm> {
   }
 
   void toggleTimer() {
-    if (countDown && (StopTime != minutes)) {
+    if (countDown && (stopTime != minutes)) {
       setState(() {
         timer?.cancel();
         timer = null;
@@ -69,7 +69,7 @@ class _EssayState extends State<Alarm> {
         timer?.cancel();
         timer = null;
         countDown = true;
-        timer = Timer.periodic(Duration(seconds: 1), (timer) => Tick());
+        timer = Timer.periodic(Duration(seconds: 1), (timer) => tick());
       });
     }
   }
@@ -79,15 +79,15 @@ class _EssayState extends State<Alarm> {
       timer?.cancel();
       timer = null;
 
-      StopTime = stop;
+      stopTime = stop;
 
-      if (StopTime == minutes) {
+      if (stopTime == minutes) {
         timer?.cancel();
         timer = null;
         countDown = false;
       } else {
         countDown = true;
-        timer = Timer.periodic(Duration(seconds: 1), (timer) => Tick());
+        timer = Timer.periodic(Duration(seconds: 1), (timer) => tick());
       }
     });
   }
@@ -173,15 +173,15 @@ class _EssayState extends State<Alarm> {
                 ),
                 Divider(),
                 SizedBox(height: 10),
-                Container(
+                SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Column(
                         children: [
-                          (StopTime == minutes ||
-                                  StopTime < minutes ||
+                          (stopTime == minutes ||
+                                  stopTime < minutes ||
                                   !countDown)
                               ? InkWell(
                                   onTap: () {
@@ -376,7 +376,7 @@ class _EssayState extends State<Alarm> {
                                         onTap: () {
                                           setState(() {
                                             custom -= 1;
-                                            StopTime = custom;
+                                            stopTime = custom;
                                             tapCustom = true;
                                             if (custom <= minutes) {
                                               countDown = !countDown;
@@ -454,7 +454,7 @@ class _EssayState extends State<Alarm> {
                                         onTap: () {
                                           setState(() {
                                             custom += 1;
-                                            StopTime = custom;
+                                            stopTime = custom;
                                             tapCustom = true;
                                             if (custom <= minutes) {
                                               countDown = !countDown;
@@ -489,7 +489,7 @@ class _EssayState extends State<Alarm> {
                                   setState(() {
                                     tapCustom = true;
                                     custom += 5;
-                                    StopTime = custom;
+                                    stopTime = custom;
                                     tapSecondary = false;
                                   });
                                 },

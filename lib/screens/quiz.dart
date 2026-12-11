@@ -1,42 +1,39 @@
 import 'package:dashed_border/dashed_border.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:studipal/screens/alarm.dart';
+import 'package:studipal/screens/document_actions.dart';
 import 'package:studipal/screens/quizzes/combined.dart';
 import 'package:studipal/screens/quizzes/essay.dart';
 import 'package:studipal/screens/quizzes/flash.dart';
 import 'package:studipal/screens/quizzes/mutiple.dart';
-import 'package:studipal/screens/Alarm.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 
 class Quiz extends StatefulWidget {
   const Quiz({super.key});
 
   @override
-  @override
-  State<Quiz> createState() => _TalkState();
+  State<Quiz> createState() => _QuizState();
 }
 
-class _TalkState extends State<Quiz> {
+class _QuizState extends State<Quiz> {
   bool darkMode = false;
-  bool uploaded = false;
+  bool isGenerating = false;
 
   @override
   void initState() {
     super.initState();
 
-    final themeBox = Hive.box("theme");
-
+    final themeBox = Hive.box('theme');
     if (themeBox.isEmpty) {
-      themeBox.put("dark", darkMode);
+      themeBox.put('dark', darkMode);
     }
-
-    darkMode = themeBox.get("dark", defaultValue: false);
+    darkMode = themeBox.get('dark', defaultValue: false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       color: darkMode ? const Color.fromARGB(146, 6, 25, 61) : Colors.white,
-
       child: SafeArea(
         child: ListView(
           children: [
@@ -44,188 +41,43 @@ class _TalkState extends State<Quiz> {
               color: darkMode
                   ? const Color.fromARGB(184, 5, 10, 27)
                   : Colors.white,
-              height: MediaQuery.of(context).size.height,
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.sizeOf(context).height,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Opacity(
-                    opacity: 0.8,
-                    child: Container(
-                      margin: EdgeInsets.all(10),
-
-                      padding: EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          width: 3,
-                          color: darkMode ? Colors.white24 : Colors.black26,
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                "Studi",
-                                style: TextStyle(
-                                  color: Colors.blue,
-                                  fontWeight: FontWeight(900),
-                                ),
-                              ),
-                              Text(
-                                "Pal",
-                                style: TextStyle(
-                                  fontWeight: FontWeight(900),
-                                  color: darkMode
-                                      ? Colors.white70
-                                      : Colors.black45,
-                                ),
-                              ),
-                              SizedBox(width: 4),
-                              Icon(
-                                Icons.menu_book_rounded,
-                                color: darkMode
-                                    ? Colors.white70
-                                    : Colors.black45,
-                              ),
-                            ],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(1.0),
-                            child: Row(
-                              spacing: 4,
-                              children: [
-                                Text("Refresh"),
-                                Icon(
-                                  Icons.refresh_outlined,
-                                  color: darkMode
-                                      ? Colors.white70
-                                      : Colors.black45,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                  _buildHeader(),
+                  const SizedBox(height: 15),
+                  Text(
+                    'Revision Toolkit',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 29,
+                      color: darkMode ? Colors.white70 : Colors.black54,
+                      letterSpacing: 1,
                     ),
                   ),
-                  SizedBox(height: 15),
-                  Container(
-                    height: MediaQuery.of(context).size.height * 0.70,
-                    width: MediaQuery.of(context).size.width,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Revision ToolKit",
-                          style: TextStyle(
-                            fontSize: 29,
-                            color: darkMode ? Colors.white70 : Colors.black54,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        SizedBox(height: 0),
-                        uploaded
-                            ? ShowQuiz(context, darkMode)
-                            : upload(darkMode),
-                        SizedBox(height: 20),
-                        Center(
-                          child: Column(
-                            children: [
-                              Text(
-                                "test you knowlegde, ",
-                                style: TextStyle(
-                                  color: darkMode
-                                      ? Colors.white38
-                                      : Colors.black38,
-                                ),
-                              ),
-                              Text(
-                                "from short term to long term memory",
-                                style: TextStyle(
-                                  color: darkMode
-                                      ? Colors.white38
-                                      : Colors.black38,
-                                ),
-                              ),
-                              Text(
-                                "one question at a time",
-                                style: TextStyle(
-                                  color: darkMode
-                                      ? Colors.white38
-                                      : Colors.black38,
-                                ),
-                              ),
-                              uploaded
-                                  ? SizedBox()
-                                  : InkWell(
-                                      onTap: () {
-                                        setState(() {
-                                          uploaded = !uploaded;
-                                        });
-                                      },
-                                      child: Container(
-                                        margin: EdgeInsets.all(30),
-                                        padding: EdgeInsets.fromLTRB(
-                                          30,
-                                          10,
-                                          30,
-                                          10,
-                                        ),
-                                        width: 165,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            width: 2,
-                                            color: const Color.fromARGB(
-                                              118,
-                                              81,
-                                              116,
-                                              139,
-                                            ),
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          color: darkMode
-                                              ? const Color.fromARGB(
-                                                  179,
-                                                  164,
-                                                  200,
-                                                  230,
-                                                )
-                                              : const Color.fromARGB(
-                                                  255,
-                                                  164,
-                                                  200,
-                                                  230,
-                                                ),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            Text(
-                                              "Select File",
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w500,
-                                                color: Colors.black38,
-                                              ),
-                                            ),
-                                            Icon(
-                                              Icons.folder_open_outlined,
-                                              color: Colors.black38,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                            ],
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 15),
+                  if (isGenerating)
+                    const Padding(
+                      padding: EdgeInsets.all(40),
+                      child: Column(
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 16),
+                          Text('Creating questions from your document...'),
+                        ],
+                      ),
+                    )
+                  else
+                    _buildQuizOptions(),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Test your knowledge from short-term to long-term memory.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: darkMode ? Colors.white38 : Colors.black38,
                     ),
                   ),
                 ],
@@ -236,21 +88,200 @@ class _TalkState extends State<Quiz> {
       ),
     );
   }
+
+  Widget _buildHeader() {
+    return Opacity(
+      opacity: 0.8,
+      child: Container(
+        margin: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          border: Border.all(
+            width: 3,
+            color: darkMode ? Colors.white24 : Colors.black26,
+          ),
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                const Text(
+                  'Studi',
+                  style: TextStyle(
+                    color: Colors.blue,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  'Pal',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: darkMode ? Colors.white70 : Colors.black45,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.menu_book_rounded,
+                  color: darkMode ? Colors.white70 : Colors.black45,
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Text(
+                  'Refresh',
+                  style: TextStyle(
+                    color: darkMode ? Colors.white70 : Colors.black45,
+                  ),
+                ),
+                Icon(
+                  Icons.refresh_outlined,
+                  color: darkMode ? Colors.white70 : Colors.black45,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuizOptions() {
+    return Column(
+      children: [
+        const SizedBox(height: 15),
+        _quizOption(
+          'Multiple Choice',
+          Icons.abc_outlined,
+          () => _openQuiz(
+            DocumentAction.multipleChoice,
+            (result) => Multiple(questions: (result as List).cast<QuizData>()),
+          ),
+        ),
+        _quizOption(
+          'Essay Type',
+          Icons.list_alt_outlined,
+          () => _openQuiz(
+            DocumentAction.essay,
+            (result) => Essay(questions: (result as List).cast<QuizData>()),
+          ),
+        ),
+        _quizOption(
+          'Combined',
+          Icons.pages_outlined,
+          () => _openQuiz(
+            DocumentAction.combined,
+            (result) => Combined(questions: (result as List).cast<QuizData>()),
+          ),
+        ),
+        _quizOption(
+          'Flash Cards',
+          Icons.gamepad_outlined,
+          () => _openQuiz(
+            DocumentAction.flashCards,
+            (result) => Flash(cards: (result as List).cast<FlashCardData>()),
+          ),
+        ),
+        _quizOption(
+          'Break Timer',
+          Icons.alarm_add_outlined,
+          () =>
+              Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const Alarm())),
+        ),
+      ],
+    );
+  }
+
+  Widget _quizOption(String title, IconData icon, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        width: 250,
+        height: 50,
+        margin: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: darkMode
+              ? const Color.fromARGB(179, 164, 200, 230)
+              : const Color.fromARGB(255, 164, 200, 230),
+          border: Border.all(
+            width: 2,
+            color: const Color.fromARGB(118, 81, 116, 139),
+          ),
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                letterSpacing: 2,
+                fontWeight: FontWeight.w500,
+                color: Colors.black38,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(width: 2, color: Colors.black26),
+              ),
+              child: Icon(icon, color: Colors.black26),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openQuiz(
+    DocumentAction action,
+    Widget Function(Object result) buildPage,
+  ) async {
+    final file = await pickDocument();
+    if (!mounted || file == null) {
+      return;
+    }
+
+    setState(() => isGenerating = true);
+    try {
+      final result = await generateDocumentAction(file, action);
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => buildPage(result)));
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to create questions: $error')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isGenerating = false);
+      }
+    }
+  }
 }
 
 Widget upload(bool darkMode) {
   return Column(
     children: [
       Text(
-        "Select Pdf or Word Document ",
+        'Select PDF or Word Document',
         style: TextStyle(
           fontSize: 15,
           color: darkMode ? Colors.white70 : Colors.black45,
         ),
       ),
-      SizedBox(height: 30),
+      const SizedBox(height: 30),
       Container(
-        padding: EdgeInsets.all(100),
+        padding: const EdgeInsets.all(100),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           border: DashedBorder(
@@ -267,78 +298,5 @@ Widget upload(bool darkMode) {
         ),
       ),
     ],
-  );
-}
-
-Widget ShowQuiz(BuildContext context, bool darkMode) {
-  return Column(
-    children: [
-      SizedBox(height: 15),
-      Quizet("Multiple Choice", Icons.abc_outlined, darkMode, () {
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => Multiple()));
-      }),
-      Quizet("Essay Type", Icons.list_alt_outlined, darkMode, () {
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => Essay()));
-      }),
-      Quizet("Combined", Icons.pages_outlined, darkMode, () {
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => Combined()));
-      }),
-      Quizet("Flash Cards", Icons.gamepad_outlined, darkMode, () {
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => Flash()));
-      }),
-      Quizet("Break Timer", Icons.alarm_add_outlined, darkMode, () {
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => Alarm()));
-      }),
-    ],
-  );
-}
-
-Widget Quizet(
-  String Title,
-  IconData icon,
-  bool darkMode,
-  GestureTapCallback page,
-) {
-  return InkWell(
-    onTap: page,
-    child: Container(
-      width: 250,
-      height: 50,
-      margin: EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: darkMode
-            ? const Color.fromARGB(179, 164, 200, 230)
-            : const Color.fromARGB(255, 164, 200, 230),
-
-        border: Border.all(
-          width: 2,
-          color: const Color.fromARGB(118, 81, 116, 139),
-        ),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Text(
-            Title,
-            style: TextStyle(
-              fontSize: 18,
-              letterSpacing: 2,
-              fontWeight: FontWeight.w500,
-              color: Colors.black38,
-            ),
-          ),
-          SizedBox(width: 10),
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(width: 2, color: Colors.black26),
-            ),
-            child: Icon(icon, color: Colors.black26),
-          ),
-        ],
-      ),
-    ),
   );
 }

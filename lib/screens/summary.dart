@@ -2,7 +2,9 @@ import "package:flutter/material.dart";
 import 'package:hive_flutter/hive_flutter.dart';
 
 class Summerizer extends StatefulWidget {
-  Summerizer({super.key});
+  const Summerizer({super.key, this.summary});
+
+  final String? summary;
 
   @override
   State<Summerizer> createState() => _EssayState();
@@ -107,6 +109,27 @@ class _EssayState extends State<Summerizer> {
                 ),
                 Divider(),
                 SizedBox(height: 10),
+                Expanded(
+                  child: widget.summary == null
+                      ? const Center(child: Text('No summary available.'))
+                      : SelectionArea(
+                          child: ListView(
+                            padding: const EdgeInsets.all(16),
+                            children: [
+                              Text(
+                                widget.summary!,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  height: 1.5,
+                                  color: darkMode
+                                      ? Colors.white70
+                                      : Colors.black87,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
               ],
             ),
           ),

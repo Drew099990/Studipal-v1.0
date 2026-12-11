@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:studipal/screens/quiz.dart';
 import 'package:studipal/screens/home.dart';
-import 'package:dashed_border/dashed_border.dart';
 import 'package:studipal/screens/search.dart';
 import 'package:studipal/screens/settings.dart';
 import 'package:studipal/screens/talktodocuments/talk.dart';
@@ -40,14 +39,14 @@ class _MyAppState extends State<MyApp> {
     }
   }
 
-  List<Widget> _Chosen = [Home(), Search(), Quiz(), Talk(), Settings()];
+  final List<Widget> _chosen = [Home(), Search(), Quiz(), Talk(), Settings()];
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        body: _Chosen[_currentIndex],
+        body: _chosen[_currentIndex],
         bottomNavigationBar: ValueListenableBuilder(
           valueListenable: Hive.box("theme").listenable(),
           builder: (context, Box box, _) {
