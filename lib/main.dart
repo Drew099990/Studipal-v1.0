@@ -87,7 +87,7 @@ class _MyAppState extends State<MyApp> {
                 BottomNavigationBarItem(
                   icon: Icon(Icons.smart_toy_outlined), // or Icons.auto_awesome
                   activeIcon: Icon(Icons.smart_toy),
-                  label: "Talk to Pdf",
+                  label: "Talk to Documents",
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.settings_outlined),

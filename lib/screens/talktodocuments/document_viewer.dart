@@ -1,11 +1,9 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:office_viewer/office_viewer.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
-import 'package:xml/xml.dart';
 
 class DocumentViewer extends StatefulWidget {
   const DocumentViewer({
@@ -24,8 +22,10 @@ class DocumentViewer extends StatefulWidget {
 }
 
 class _DocumentViewerState extends State<DocumentViewer> {
+  final _officeController = OfficeDocumentController();
+
   late Future<Uint8List> _fileBytes;
-  late Future<String> _wordText;
+  late Future<void> _officeDocument;
 
   @override
   void initState() {
@@ -41,59 +41,27 @@ class _DocumentViewerState extends State<DocumentViewer> {
     }
   }
 
-  void _setFile(PlatformFile file) {
-    _fileBytes = file.readAsBytes();
-    _wordText = file.extension?.toLowerCase() == 'docx'
-        ? _fileBytes.then(_readWordDocument)
-        : Future.value('');
+  @override
+  void dispose() {
+    _officeController.dispose();
+    super.dispose();
   }
 
-  Future<String> _readWordDocument(Uint8List bytes) async {
-    final archive = ZipDecoder().decodeBytes(bytes);
-    final documentFile = archive.files.where(
-      (file) => file.name == 'word/document.xml',
-    );
+  void _setFile(PlatformFile file) {
+    _fileBytes = file.readAsBytes();
+    _officeDocument = file.extension?.toLowerCase() == 'docx'
+        ? _loadOfficeDocument(file)
+        : Future.value();
+  }
 
-    if (documentFile.isEmpty) {
-      throw const FormatException('The DOCX document XML is missing.');
+  Future<void> _loadOfficeDocument(PlatformFile file) async {
+    final bytes = await file.readAsBytes();
+    if (!mounted || !identical(file, widget.file)) {
+      return;
     }
-
-    final document = XmlDocument.parse(
-      utf8.decode(documentFile.single.content as List<int>),
+    await _officeController.load(
+      DocumentSource.bytes(bytes, fileName: file.name),
     );
-    final paragraphs = document.descendants.where(
-      (node) =>
-          node is XmlElement &&
-          node.name.local == 'p' &&
-          node.name.prefix == 'w',
-    );
-
-    return paragraphs
-        .map((paragraph) {
-          final text = StringBuffer();
-          for (final node in paragraph.descendants) {
-            if (node is! XmlElement) {
-              continue;
-            }
-
-            if (node.name.prefix != 'w') {
-              continue;
-            }
-
-            switch (node.name.local) {
-              case 't':
-                text.write(node.innerText);
-              case 'tab':
-                text.write('\t');
-              case 'br':
-              case 'cr':
-                text.writeln();
-            }
-          }
-          return text.toString();
-        })
-        .where((text) => text.isNotEmpty)
-        .join('\n');
   }
 
   @override
@@ -161,8 +129,8 @@ class _DocumentViewerState extends State<DocumentViewer> {
     }
 
     if (extension == 'docx') {
-      return FutureBuilder<String>(
-        future: _wordText,
+      return FutureBuilder<void>(
+        future: _officeDocument,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
@@ -172,24 +140,70 @@ class _DocumentViewerState extends State<DocumentViewer> {
             return _error('This Word document could not be displayed.');
           }
 
-          final text = snapshot.data?.trim();
-          if (text == null || text.isEmpty) {
-            return _error('This Word document has no readable text.');
-          }
+          final foregroundColor = widget.darkMode
+              ? Colors.white70
+              : Colors.black87;
+          final backgroundColor = widget.darkMode
+              ? const Color.fromARGB(146, 6, 25, 61)
+              : Colors.white;
 
-          return SelectionArea(
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 16,
-                    height: 1.5,
-                    color: widget.darkMode ? Colors.white70 : Colors.black87,
+          return OfficeDocumentView(
+            controller: _officeController,
+            backgroundColor: backgroundColor,
+            loadingBuilder: (_) => ColoredBox(
+              color: backgroundColor,
+              child: Center(
+                child: CircularProgressIndicator(color: foregroundColor),
+              ),
+            ),
+            errorBuilder: (context, error, retry) => ColoredBox(
+              color: backgroundColor,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 12),
+                      Text(
+                        error.message,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: foregroundColor),
+                      ),
+                      const SizedBox(height: 40),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: widget.darkMode
+                              ? Colors.white70
+                              : const Color.fromARGB(38, 24, 86, 168),
+                          foregroundColor: const Color.fromARGB(
+                            215,
+                            15,
+                            46,
+                            90,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 7,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: retry,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text(
+                          'Try again',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Color.fromARGB(137, 22, 58, 112),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           );
         },

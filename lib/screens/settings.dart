@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:dashed_border/dashed_border.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:url_launcher/url_launcher.dart' as LaunchUrl;
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart' as launch_url;
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -21,6 +24,7 @@ bool logged = false;
 bool register = false;
 bool tryLogin = false;
 bool _showPass = false;
+final _betaController = TextEditingController();
 
 class _SettingsState extends State<Settings> {
   late Box themeBox;
@@ -588,88 +592,269 @@ class _SettingsState extends State<Settings> {
                 ) {
                   _setDarkMode(value);
                 }),
-                settingsCard(
-                  Icons.workspace_premium_outlined,
-                  "Upgade To Premium",
-                  premium,
-                  (value) {
-                    setState(() {
-                      premium = value;
-                    });
+                settingsCard(Icons.workspace_premium_outlined, "Upgade To Premium", premium, (
+                  value,
+                ) {
+                  setState(() {
+                    premium = value;
+                  });
 
-                    if (value) {
-                      showDialog(
-                        context: context,
-                        builder: (_) => StatefulBuilder(
-                          builder: (BuildContext context, setState) {
-                            return AlertDialog(
-                              backgroundColor: Colors.white,
-                              content: SizedBox(
-                                height: 450,
-                                child: showBeta
-                                    ? Column(
-                                        children: [
-                                          Text(
-                                            "Become a beta Tester",
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                  if (value) {
+                    showDialog(
+                      context: context,
+                      builder: (_) => StatefulBuilder(
+                        builder: (BuildContext context, setState) {
+                          return AlertDialog(
+                            backgroundColor: Colors.white,
+                            content: SizedBox(
+                              height: 450,
+                              child: showBeta
+                                  ? Column(
+                                      children: [
+                                        Text(
+                                          "Become a beta Tester",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
                                           ),
-                                          Column(
-                                            children: [
-                                              SizedBox(height: 20),
-                                              Padding(
-                                                padding: const EdgeInsets.all(
-                                                  8.0,
-                                                ),
-                                                child: Text(
-                                                  "gain access to apps and games currently in development and be one of the first people to try them out and help sculpt it to its final version",
-                                                  style: TextStyle(
-                                                    fontStyle: FontStyle.italic,
-                                                  ),
+                                        ),
+                                        Column(
+                                          children: [
+                                            SizedBox(height: 20),
+                                            Padding(
+                                              padding: const EdgeInsets.all(
+                                                8.0,
+                                              ),
+                                              child: Text(
+                                                "gain access to apps and games currently in development and be one of the first people to try them out and help sculpt it to its final version",
+                                                style: TextStyle(
+                                                  fontStyle: FontStyle.italic,
                                                 ),
                                               ),
+                                            ),
 
-                                              SizedBox(height: 10),
-                                              Padding(
-                                                padding: const EdgeInsets.all(
-                                                  8.0,
+                                            SizedBox(height: 10),
+                                            Padding(
+                                              padding: const EdgeInsets.all(
+                                                8.0,
+                                              ),
+                                              child: Text(
+                                                "Email:",
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
                                                 ),
-                                                child: Text(
-                                                  "Email:",
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            Center(
+                                              child: SizedBox(
+                                                width: 250,
+                                                child: TextField(
+                                                  controller: _betaController,
+                                                  autocorrect: true,
+                                                  decoration: InputDecoration(
+                                                    isDense: true,
+                                                    hintText:
+                                                        "youremail@gmail.com",
+                                                    border:
+                                                        OutlineInputBorder(),
                                                   ),
                                                 ),
                                               ),
-                                              Center(
-                                                child: SizedBox(
-                                                  width: 250,
-                                                  child: TextField(
-                                                    autocorrect: true,
-                                                    decoration: InputDecoration(
-                                                      isDense: true,
-                                                      hintText: "sleepypanda@gmail.com",
-                                                      border:
-                                                          OutlineInputBorder(),
+                                            ),
+                                            SizedBox(height: 20),
+                                            Center(
+                                              child: InkWell(
+                                                hoverColor: Colors.transparent,
+
+                                                onTap: () async {
+                                                  final email = _betaController
+                                                      .text
+                                                      .trim();
+                                                  if (email.isEmpty) {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                          'Enter your email first.',
+                                                        ),
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+
+                                                  try {
+                                                    final response = await http
+                                                        .post(
+                                                          Uri.parse(
+                                                            'https://my-personal-canvas-default-rtdb.firebaseio.com/Sleepypanda/contact_messages.json',
+                                                          ),
+
+                                                          body: jsonEncode({
+                                                            'email': email,
+                                                            'message': 'User from Studipal Mobile signed up to be a beta tester',
+                                                            'app': 'Studipal',
+                                                            'timestamp':
+                                                                DateTime.now()
+                                                                    .toIso8601String(),
+                                                          }),
+                                                        );
+
+                                                    if (!context.mounted) {
+                                                      return;
+                                                    }
+                                                    if (response.statusCode <
+                                                            200 ||
+                                                        response.statusCode >=
+                                                            300) {
+                                                      throw http.ClientException(
+                                                        'Firebase returned ${response.statusCode}: ${response.body}',
+                                                      );
+                                                    }
+
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                          'Successfully applied to be a beta tester.',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  } catch (error) {
+                                                    if (!context.mounted) {
+                                                      return;
+                                                    }
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Could not submit your application: $error',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                },
+                                                child: Container(
+                                                  margin: EdgeInsets.all(15),
+                                                  padding: EdgeInsets.fromLTRB(
+                                                    30,
+                                                    4,
+                                                    30,
+                                                    4,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          10,
+                                                        ),
+                                                    border: Border.all(
+                                                      width: 2,
+                                                      color:
+                                                          const Color.fromARGB(
+                                                            185,
+                                                            21,
+                                                            83,
+                                                            78,
+                                                          ),
+                                                    ),
+                                                    color: showBeta
+                                                        ? const Color.fromARGB(
+                                                            211,
+                                                            54,
+                                                            110,
+                                                            117,
+                                                          )
+                                                        : const Color.fromARGB(
+                                                            255,
+                                                            54,
+                                                            110,
+                                                            117,
+                                                          ),
+                                                  ),
+                                                  child: Text(
+                                                    "Submit",
+                                                    style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: showBeta
+                                                          ? Colors.white60
+                                                          : Colors.white70,
                                                     ),
                                                   ),
                                                 ),
                                               ),
-                                              SizedBox(height: 20),
+                                            ),
+                                            SizedBox(height: 25),
+                                            InkWell(
+                                              onTap: () {
+                                                setState(() {
+                                                  showBeta = false;
+                                                });
+                                              },
+                                              child: Text(
+                                                "Improve your experience?",
+                                                style: TextStyle(
+                                                  color: Colors.black54,
+                                                  decoration:
+                                                      TextDecoration.underline,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    )
+                                  : Column(
+                                      children: [
+                                        Text(
+                                          "Upgrade to Premium",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              perkItem(
+                                                Icons.abc,
+                                                "Remove all Ads",
+                                                context,
+                                              ),
+                                              perkItem(
+                                                Icons.abc,
+                                                "unlimited uploads and storage ",
+                                                context,
+                                              ),
+                                              perkItem(
+                                                Icons.abc,
+                                                "unlimited refreshes requests ",
+                                                context,
+                                              ),
+                                              perkItem(
+                                                Icons.abc,
+                                                "Break Timer now has sound Notification",
+                                                context,
+                                              ),
+                                              perkItem(
+                                                Icons.abc,
+                                                "More Generated Quizzes and Flash Cards ",
+                                                context,
+                                              ),
+                                              SizedBox(height: 15),
                                               Center(
                                                 child: InkWell(
-                                                  hoverColor:
-                                                      Colors.transparent,
-
                                                   onTap: () {},
+
                                                   child: Container(
-                                                    margin: EdgeInsets.all(15),
                                                     padding:
                                                         EdgeInsets.fromLTRB(
-                                                          30,
+                                                          20,
                                                           4,
-                                                          30,
+                                                          20,
                                                           4,
                                                         ),
                                                     decoration: BoxDecoration(
@@ -677,189 +862,73 @@ class _SettingsState extends State<Settings> {
                                                           BorderRadius.circular(
                                                             10,
                                                           ),
-                                                      border: Border.all(
-                                                        width: 2,
-                                                        color:
-                                                            const Color.fromARGB(
-                                                              185,
-                                                              21,
-                                                              83,
-                                                              78,
-                                                            ),
-                                                      ),
                                                       color: showBeta
                                                           ? const Color.fromARGB(
-                                                              211,
-                                                              54,
-                                                              110,
-                                                              117,
+                                                              61,
+                                                              28,
+                                                              95,
+                                                              126,
                                                             )
-                                                          : const Color.fromARGB(
-                                                              255,
-                                                              54,
-                                                              110,
-                                                              117,
+                                                          : Colors.transparent,
+                                                      border: Border.all(
+                                                        width: 3,
+                                                        color:
+                                                            const Color.fromARGB(
+                                                              96,
+                                                              28,
+                                                              95,
+                                                              126,
                                                             ),
+                                                      ),
                                                     ),
                                                     child: Text(
-                                                      "Submit",
+                                                      "\$9.99 lifetime",
                                                       style: TextStyle(
                                                         fontWeight:
                                                             FontWeight.bold,
-                                                        color: showBeta
-                                                            ? Colors.white60
-                                                            : Colors.white70,
+                                                        color:
+                                                            const Color.fromARGB(
+                                                              184,
+                                                              2,
+                                                              24,
+                                                              34,
+                                                            ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(height: 25),
-                                              InkWell(
-                                                onTap: () {
-                                                  setState(() {
-                                                    showBeta = false;
-                                                  });
-                                                },
-                                                child: Text(
-                                                  "Improve your experience?",
-                                                  style: TextStyle(
-                                                    color: Colors.black54,
-                                                    decoration: TextDecoration
-                                                        .underline,
                                                   ),
                                                 ),
                                               ),
                                             ],
                                           ),
-                                        ],
-                                      )
-                                    : Column(
-                                        children: [
-                                          Text(
-                                            "Upgrade to Premium",
+                                        ),
+                                        InkWell(
+                                          onTap: () {
+                                            setState(() {
+                                              showBeta = true;
+                                            });
+                                          },
+                                          child: Text(
+                                            "Become a Beta Tester?",
                                             style: TextStyle(
-                                              fontWeight: FontWeight.bold,
+                                              decoration:
+                                                  TextDecoration.underline,
                                             ),
                                           ),
+                                        ),
+                                        SizedBox(height: 10),
+                                      ],
+                                    ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }
 
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                perkItem(
-                                                  Icons.abc,
-                                                  "Remove all Ads",
-                                                  context,
-                                                ),
-                                                perkItem(
-                                                  Icons.abc,
-                                                  "unlimited uploads and storage ",
-                                                  context,
-                                                ),
-                                                perkItem(
-                                                  Icons.abc,
-                                                  "unlimited refreshes requests ",
-                                                  context,
-                                                ),
-                                                perkItem(
-                                                  Icons.abc,
-                                                  "Break Timer now has sound Notification",
-                                                  context,
-                                                ),
-                                                perkItem(
-                                                  Icons.abc,
-                                                  "More Generated Quizzes and Flash Cards ",
-                                                  context,
-                                                ),
-                                                SizedBox(height: 15),
-                                                Center(
-                                                  child: InkWell(
-                                                    onTap: () {},
-
-                                                    child: Container(
-                                                      padding:
-                                                          EdgeInsets.fromLTRB(
-                                                            20,
-                                                            4,
-                                                            20,
-                                                            4,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              10,
-                                                            ),
-                                                        color: showBeta
-                                                            ? const Color.fromARGB(
-                                                                61,
-                                                                28,
-                                                                95,
-                                                                126,
-                                                              )
-                                                            : Colors
-                                                                  .transparent,
-                                                        border: Border.all(
-                                                          width: 3,
-                                                          color:
-                                                              const Color.fromARGB(
-                                                                96,
-                                                                28,
-                                                                95,
-                                                                126,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                      child: Text(
-                                                        "\$9.99 lifetime",
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          color:
-                                                              const Color.fromARGB(
-                                                                184,
-                                                                2,
-                                                                24,
-                                                                34,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          InkWell(
-                                            onTap: () {
-                                              setState(() {
-                                                showBeta = true;
-                                              });
-                                            },
-                                            child: Text(
-                                              "Become a Beta Tester?",
-                                              style: TextStyle(
-                                                decoration:
-                                                    TextDecoration.underline,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(height: 10),
-                                        ],
-                                      ),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    }
-
-                    setState(() {
-                      premium = false;
-                    });
-                  },
-                ),
+                  setState(() {
+                    premium = false;
+                  });
+                }),
                 settingsCard(Icons.star_border_outlined, "Rate Us", rate, (
                   value,
                 ) {
@@ -868,8 +937,8 @@ class _SettingsState extends State<Settings> {
 
                     if (!rate) return;
 
-                    LaunchUrl.launchUrl(
-                      mode: LaunchUrl.LaunchMode.inAppWebView,
+                    launch_url.launchUrl(
+                      mode: launch_url.LaunchMode.inAppWebView,
                       Uri.parse("https://drew099990.github.io/sleepy-panda/"),
                     );
                   });
@@ -883,8 +952,8 @@ class _SettingsState extends State<Settings> {
                       apps = value;
                       if (!apps) return;
 
-                      LaunchUrl.launchUrl(
-                        mode: LaunchUrl.LaunchMode.inAppWebView,
+                      launch_url.launchUrl(
+                        mode: launch_url.LaunchMode.inAppWebView,
                         Uri.parse("https://drew099990.github.io/sleepy-panda/"),
                       );
                     });
@@ -896,8 +965,8 @@ class _SettingsState extends State<Settings> {
                   setState(() {
                     support = value;
                     if (!support) return;
-                    LaunchUrl.launchUrl(
-                      mode: LaunchUrl.LaunchMode.inAppWebView,
+                    launch_url.launchUrl(
+                      mode: launch_url.LaunchMode.inAppWebView,
                       Uri.parse("https://drew099990.github.io/sleepy-panda/"),
                     );
                   });

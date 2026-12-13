@@ -172,19 +172,21 @@ class _EssayState extends State<Talk2> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Text(
-                                'Select a PDF document',
-                                style: TextStyle(fontSize: 16),
+                              Text(
+                                'Select a PDF or Word document',
+                                style: TextStyle(
+                                  color: darkMode
+                                      ? Colors.white70
+                                      : Colors.black54,
+                                  fontSize: 16,
+                                ),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 40),
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color.fromARGB(
-                                    38,
-                                    24,
-                                    86,
-                                    168,
-                                  ),
+                                  backgroundColor: darkMode
+                                      ? Colors.white70
+                                      : const Color.fromARGB(38, 24, 86, 168),
                                   foregroundColor: const Color.fromARGB(
                                     215,
                                     15,
@@ -193,7 +195,7 @@ class _EssayState extends State<Talk2> {
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 20,
-                                    vertical: 12,
+                                    vertical: 7,
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
@@ -201,11 +203,16 @@ class _EssayState extends State<Talk2> {
                                 ),
                                 onPressed: _pickFile,
                                 icon: const Icon(Icons.folder_open_outlined),
-                                label: const Text(
+                                label: Text(
                                   'Select File',
                                   style: TextStyle(
                                     fontSize: 16,
-                                    color: Color.fromARGB(137, 22, 58, 112),
+                                    color: const Color.fromARGB(
+                                      137,
+                                      22,
+                                      58,
+                                      112,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -224,7 +231,7 @@ class _EssayState extends State<Talk2> {
   Future<void> _pickFile() async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['pdf', 'doc', 'docx'],
+      allowedExtensions: ['pdf', 'docx'],
     );
 
     if (!mounted || result.isEmpty) {

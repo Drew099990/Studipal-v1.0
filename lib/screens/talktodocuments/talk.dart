@@ -246,7 +246,7 @@ class _TalkState extends State<Talk> {
   Future<void> _pickFile() async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['pdf', 'doc', 'docx'],
+      allowedExtensions: ['pdf', 'docx'],
     );
 
     if (!mounted || result.isEmpty) {
