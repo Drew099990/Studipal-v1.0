@@ -9,11 +9,14 @@ import "package:firebase_core/firebase_core.dart";
 
 import "firebase_options.dart";
 
+import 'package:studipal/services/subscription_service.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.openBox("theme");
+  await SubscriptionService.instance.initialize();
   runApp(const MyApp());
 }
 

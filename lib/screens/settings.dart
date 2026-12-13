@@ -1,10 +1,8 @@
-import 'dart:convert';
-
 import 'package:dashed_border/dashed_border.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:http/http.dart' as http;
+import 'package:studipal/services/subscription_service.dart';
 import 'package:url_launcher/url_launcher.dart' as launch_url;
 
 class Settings extends StatefulWidget {
@@ -15,18 +13,16 @@ class Settings extends StatefulWidget {
 }
 
 bool darkMode = false;
-bool premium = false;
 bool rate = false;
 bool support = false;
 bool apps = false;
-bool showBeta = false;
 bool logged = false;
 bool register = false;
 bool tryLogin = false;
 bool _showPass = false;
-final _betaController = TextEditingController();
 
 class _SettingsState extends State<Settings> {
+  final SubscriptionService _subscriptions = SubscriptionService.instance;
   late Box themeBox;
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -45,13 +41,55 @@ class _SettingsState extends State<Settings> {
     // Load the saved value into the in-memory flag used by the UI.
     darkMode = themeBox.get("dark", defaultValue: false);
     logged = FirebaseAuth.instance.currentUser != null;
+    _subscriptions.addListener(_handleSubscriptionUpdate);
   }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _subscriptions.removeListener(_handleSubscriptionUpdate);
     super.dispose();
+  }
+
+  void _handleSubscriptionUpdate() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _showSubscriptionMessage(String message) async {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openPaywall() async {
+    await _subscriptions.presentPaywall();
+    if (!mounted) return;
+    final error = _subscriptions.errorMessage;
+    if (error != null) {
+      await _showSubscriptionMessage(error);
+    }
+  }
+
+  Future<void> _openCustomerCenter() async {
+    await _subscriptions.presentCustomerCenter();
+    if (!mounted) return;
+    final error = _subscriptions.errorMessage;
+    if (error != null) {
+      await _showSubscriptionMessage(error);
+    }
+  }
+
+  Future<void> _restorePurchases() async {
+    await _subscriptions.restorePurchases();
+    if (!mounted) return;
+    final message =
+        _subscriptions.errorMessage ??
+        (_subscriptions.isPro
+            ? "Your purchases were restored."
+            : "No active purchases were found.");
+    await _showSubscriptionMessage(message);
   }
 
   void _setDarkMode(bool value) {
@@ -592,343 +630,114 @@ class _SettingsState extends State<Settings> {
                 ) {
                   _setDarkMode(value);
                 }),
-                settingsCard(Icons.workspace_premium_outlined, "Upgade To Premium", premium, (
-                  value,
-                ) {
-                  setState(() {
-                    premium = value;
-                  });
-
-                  if (value) {
-                    showDialog(
-                      context: context,
-                      builder: (_) => StatefulBuilder(
-                        builder: (BuildContext context, setState) {
-                          return AlertDialog(
-                            backgroundColor: Colors.white,
-                            content: SizedBox(
-                              height: 450,
-                              child: showBeta
-                                  ? Column(
-                                      children: [
-                                        Text(
-                                          "Become a beta Tester",
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        Column(
-                                          children: [
-                                            SizedBox(height: 20),
-                                            Padding(
-                                              padding: const EdgeInsets.all(
-                                                8.0,
-                                              ),
-                                              child: Text(
-                                                "gain access to apps and games currently in development and be one of the first people to try them out and help sculpt it to its final version",
-                                                style: TextStyle(
-                                                  fontStyle: FontStyle.italic,
-                                                ),
-                                              ),
-                                            ),
-
-                                            SizedBox(height: 10),
-                                            Padding(
-                                              padding: const EdgeInsets.all(
-                                                8.0,
-                                              ),
-                                              child: Text(
-                                                "Email:",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            Center(
-                                              child: SizedBox(
-                                                width: 250,
-                                                child: TextField(
-                                                  controller: _betaController,
-                                                  autocorrect: true,
-                                                  decoration: InputDecoration(
-                                                    isDense: true,
-                                                    hintText:
-                                                        "youremail@gmail.com",
-                                                    border:
-                                                        OutlineInputBorder(),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(height: 20),
-                                            Center(
-                                              child: InkWell(
-                                                hoverColor: Colors.transparent,
-
-                                                onTap: () async {
-                                                  final email = _betaController
-                                                      .text
-                                                      .trim();
-                                                  if (email.isEmpty) {
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    ).showSnackBar(
-                                                      const SnackBar(
-                                                        content: Text(
-                                                          'Enter your email first.',
-                                                        ),
-                                                      ),
-                                                    );
-                                                    return;
-                                                  }
-
-                                                  try {
-                                                    final response = await http
-                                                        .post(
-                                                          Uri.parse(
-                                                            'https://my-personal-canvas-default-rtdb.firebaseio.com/Sleepypanda/contact_messages.json',
-                                                          ),
-
-                                                          body: jsonEncode({
-                                                            'email': email,
-                                                            'message': 'User from Studipal Mobile signed up to be a beta tester',
-                                                            'app': 'Studipal',
-                                                            'timestamp':
-                                                                DateTime.now()
-                                                                    .toIso8601String(),
-                                                          }),
-                                                        );
-
-                                                    if (!context.mounted) {
-                                                      return;
-                                                    }
-                                                    if (response.statusCode <
-                                                            200 ||
-                                                        response.statusCode >=
-                                                            300) {
-                                                      throw http.ClientException(
-                                                        'Firebase returned ${response.statusCode}: ${response.body}',
-                                                      );
-                                                    }
-
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    ).showSnackBar(
-                                                      const SnackBar(
-                                                        content: Text(
-                                                          'Successfully applied to be a beta tester.',
-                                                        ),
-                                                      ),
-                                                    );
-                                                  } catch (error) {
-                                                    if (!context.mounted) {
-                                                      return;
-                                                    }
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    ).showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          'Could not submit your application: $error',
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }
-                                                },
-                                                child: Container(
-                                                  margin: EdgeInsets.all(15),
-                                                  padding: EdgeInsets.fromLTRB(
-                                                    30,
-                                                    4,
-                                                    30,
-                                                    4,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          10,
-                                                        ),
-                                                    border: Border.all(
-                                                      width: 2,
-                                                      color:
-                                                          const Color.fromARGB(
-                                                            185,
-                                                            21,
-                                                            83,
-                                                            78,
-                                                          ),
-                                                    ),
-                                                    color: showBeta
-                                                        ? const Color.fromARGB(
-                                                            211,
-                                                            54,
-                                                            110,
-                                                            117,
-                                                          )
-                                                        : const Color.fromARGB(
-                                                            255,
-                                                            54,
-                                                            110,
-                                                            117,
-                                                          ),
-                                                  ),
-                                                  child: Text(
-                                                    "Submit",
-                                                    style: TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: showBeta
-                                                          ? Colors.white60
-                                                          : Colors.white70,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(height: 25),
-                                            InkWell(
-                                              onTap: () {
-                                                setState(() {
-                                                  showBeta = false;
-                                                });
-                                              },
-                                              child: Text(
-                                                "Improve your experience?",
-                                                style: TextStyle(
-                                                  color: Colors.black54,
-                                                  decoration:
-                                                      TextDecoration.underline,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    )
-                                  : Column(
-                                      children: [
-                                        Text(
-                                          "Upgrade to Premium",
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              perkItem(
-                                                Icons.abc,
-                                                "Remove all Ads",
-                                                context,
-                                              ),
-                                              perkItem(
-                                                Icons.abc,
-                                                "unlimited uploads and storage ",
-                                                context,
-                                              ),
-                                              perkItem(
-                                                Icons.abc,
-                                                "unlimited refreshes requests ",
-                                                context,
-                                              ),
-                                              perkItem(
-                                                Icons.abc,
-                                                "Break Timer now has sound Notification",
-                                                context,
-                                              ),
-                                              perkItem(
-                                                Icons.abc,
-                                                "More Generated Quizzes and Flash Cards ",
-                                                context,
-                                              ),
-                                              SizedBox(height: 15),
-                                              Center(
-                                                child: InkWell(
-                                                  onTap: () {},
-
-                                                  child: Container(
-                                                    padding:
-                                                        EdgeInsets.fromLTRB(
-                                                          20,
-                                                          4,
-                                                          20,
-                                                          4,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            10,
-                                                          ),
-                                                      color: showBeta
-                                                          ? const Color.fromARGB(
-                                                              61,
-                                                              28,
-                                                              95,
-                                                              126,
-                                                            )
-                                                          : Colors.transparent,
-                                                      border: Border.all(
-                                                        width: 3,
-                                                        color:
-                                                            const Color.fromARGB(
-                                                              96,
-                                                              28,
-                                                              95,
-                                                              126,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                    child: Text(
-                                                      "\$9.99 lifetime",
-                                                      style: TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        color:
-                                                            const Color.fromARGB(
-                                                              184,
-                                                              2,
-                                                              24,
-                                                              34,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        InkWell(
-                                          onTap: () {
-                                            setState(() {
-                                              showBeta = true;
-                                            });
-                                          },
-                                          child: Text(
-                                            "Become a Beta Tester?",
-                                            style: TextStyle(
-                                              decoration:
-                                                  TextDecoration.underline,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(height: 10),
-                                      ],
-                                    ),
-                            ),
-                          );
-                        },
+                InkWell(
+                  onTap: _subscriptions.isLoading
+                      ? null
+                      : _subscriptions.isPro
+                      ? _openCustomerCenter
+                      : _openPaywall,
+                  borderRadius: BorderRadius.circular(5),
+                  child: Container(
+                    margin: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        width: 2,
+                        color: darkMode ? Colors.white24 : Colors.black38,
                       ),
-                    );
-                  }
-
-                  setState(() {
-                    premium = false;
-                  });
-                }),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.workspace_premium_outlined,
+                          color: darkMode ? Colors.white70 : Colors.black45,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Studipal Pro',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  color: darkMode
+                                      ? Colors.white70
+                                      : Colors.black54,
+                                ),
+                              ),
+                              Text(
+                                _subscriptions.isPro
+                                    ? 'Active - manage your subscription'
+                                    : 'Upgrade with monthly, yearly, or lifetime access',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: darkMode
+                                      ? Colors.white54
+                                      : Colors.black45,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (_subscriptions.isLoading)
+                          const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else
+                          Icon(
+                            _subscriptions.isPro
+                                ? Icons.manage_accounts_outlined
+                                : Icons.chevron_right,
+                            color: darkMode ? Colors.white70 : Colors.black45,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                InkWell(
+                  onTap: _subscriptions.isLoading ? null : _restorePurchases,
+                  borderRadius: BorderRadius.circular(5),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        width: 2,
+                        color: darkMode ? Colors.white24 : Colors.black38,
+                      ),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.restore_outlined,
+                          color: darkMode ? Colors.white70 : Colors.black45,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Restore Purchases',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              color: darkMode ? Colors.white70 : Colors.black54,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          color: darkMode ? Colors.white70 : Colors.black45,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 settingsCard(Icons.star_border_outlined, "Rate Us", rate, (
                   value,
                 ) {
@@ -1060,39 +869,6 @@ Widget settingsCard(
           ),
         ],
       ),
-    ),
-  );
-}
-
-Widget perkItem(IconData icon, String perk, BuildContext context) {
-  return Container(
-    margin: EdgeInsets.fromLTRB(5, 10, 5, 10),
-    padding: EdgeInsets.all(3),
-    decoration: BoxDecoration(
-      border: Border.all(width: 2, color: const Color.fromARGB(176, 8, 45, 54)),
-      borderRadius: BorderRadius.circular(15),
-    ),
-
-    child: Row(
-      children: [
-        Icon(
-          Icons.star_border_outlined,
-          color: const Color.fromARGB(207, 23, 67, 97),
-        ),
-        SizedBox(
-          width: MediaQuery.of(context).size.width * 0.50,
-          child: Text(
-            perk,
-            maxLines: 3,
-            softWrap: true,
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontStyle: FontStyle.italic,
-              color: Colors.black54,
-            ),
-          ),
-        ),
-      ],
     ),
   );
 }

@@ -49,6 +49,8 @@ dependencies:
   chat_gpt_flutter: ^1.0.16
   http: ^1.7.0
   url_launcher: ^6.3.3
+  purchases_flutter: ^12.2.0
+  purchases_ui_flutter: ^12.2.0
 
 dev_dependencies:
   flutter_test:
